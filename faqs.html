@@ -4,62 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FAQs — The Oloruntimilehins</title>
-  <meta name="description" content="Frequently asked questions about the Oloruntimilehins wedding in San Juan, Puerto Rico." />
+  <meta name="description" content="Answers to common questions about the Oloruntimilehins' wedding in San Juan, Puerto Rico." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/Splatink.otf" as="font" type="font/otf" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="inner">
 
-  <nav>
-    <div class="wrap">
+  <!-- Page header: the cover photo's pond, the same tabs as the home cover,
+       and the page name in Splatink. To SHOW "Our Story", remove the comment
+       markers around its link here and on every other page. -->
+  <header class="pagehead">
+    <nav class="cover-nav" aria-label="Pages">
       <a href="index.html">Home</a>
       <!-- <a href="story.html">Our Story</a> -->
       <a href="details.html">Details</a>
       <a href="travel.html">Travel</a>
-      <a href="faqs.html" class="active">FAQs</a>
+      <a href="faqs.html" aria-current="page">FAQs</a>
       <a href="rsvp.html">RSVP</a>
-    </div>
-  </nav>
-
-  <header class="page-header">
-    <p class="eyebrow">Good questions</p>
+    </nav>
     <h1>FAQs</h1>
-    <div class="divider"></div>
-    <p class="lead">Answers will be filled in as plans firm up. Have a question that isn't here? Just reach out.</p>
+    <p class="sub">Plans are still coming together. Don't see your question? Just reach out.</p>
   </header>
 
-  <section style="padding-top:24px">
-    <div class="wrap">
-      <div class="faq">
-        <details open>
-          <summary>When and where is the wedding?</summary>
-          <p>Wednesday, October 13, 2027, in San Juan, Puerto Rico. Exact venue and times are on the <a href="details.html">Details</a> page (to be announced soon).</p>
-        </details>
-        <details>
-          <summary>What should I wear?</summary>
-          <p>Dress code is to be announced &mdash; we'll post it on the <a href="details.html">Details</a> page.</p>
-        </details>
-        <details>
-          <summary>Do I need a passport?</summary>
-          <p>If you're traveling from the United States, no &mdash; Puerto Rico is a U.S. territory, so a domestic flight and standard ID are all you need. See the <a href="travel.html">Travel</a> page for more.</p>
-        </details>
-        <details>
-          <summary>Where should I stay?</summary>
-          <p>We'll share recommended hotels and areas (and any room block) on the <a href="travel.html">Travel</a> page.</p>
-        </details>
-        <details>
-          <summary>How do I RSVP?</summary>
-          <p>Head to the <a href="rsvp.html">RSVP</a> page &mdash; the form is coming soon.</p>
-        </details>
-        <details>
-          <summary>Can I bring a plus-one or my kids?</summary>
-          <p>Details to be announced. Your invitation will specify who's included.</p>
-        </details>
-      </div>
+  <main class="page">
+    <div class="faq">
+      <details open>
+        <summary>When and where is the wedding?</summary>
+        <p>Wednesday, October 13, 2027, in San Juan, Puerto Rico. The venue and times will be on the <a href="details.html">Details</a> page soon.</p>
+      </details>
+      <details>
+        <summary>What should I wear?</summary>
+        <p>The dress code is coming soon. We'll post it on the <a href="details.html">Details</a> page.</p>
+      </details>
+      <details>
+        <summary>Do I need a passport?</summary>
+        <p>Not if you're traveling from the United States. Puerto Rico is a U.S. territory, so a domestic flight and a standard ID are all you need. See the <a href="travel.html">Travel</a> page for more.</p>
+      </details>
+      <details>
+        <summary>Where should I stay?</summary>
+        <p>We'll share recommended hotels and areas, and any room block, on the <a href="travel.html">Travel</a> page.</p>
+      </details>
+      <details>
+        <summary>How do I RSVP?</summary>
+        <p>On the <a href="rsvp.html">RSVP</a> page. The form is coming soon.</p>
+      </details>
+      <details>
+        <summary>Can I bring a plus-one or my kids?</summary>
+        <p>Your invitation will say who's included. More details are coming soon.</p>
+      </details>
     </div>
-  </section>
+  </main>
 
   <footer>
     <p class="hearts">&#10084;</p>

@@ -4,104 +4,134 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Details — The Oloruntimilehins</title>
-  <meta name="description" content="The Oloruntimilehins' wedding celebration in San Juan, Puerto Rico — what's happening each day, October 12–15, 2027." />
+  <meta name="description" content="The Oloruntimilehins' wedding celebration in San Juan, Puerto Rico: what's happening each day, October 12–15, 2027." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/Splatink.otf" as="font" type="font/otf" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="inner">
 
-  <nav>
-    <div class="wrap">
+  <!-- Page header: the cover photo's pond, the same tabs as the home cover,
+       and the page name in Splatink. To SHOW "Our Story", remove the comment
+       markers around its link here and on every other page. -->
+  <header class="pagehead">
+    <nav class="cover-nav" aria-label="Pages">
       <a href="index.html">Home</a>
       <!-- <a href="story.html">Our Story</a> -->
-      <a href="details.html" class="active">Details</a>
+      <a href="details.html" aria-current="page">Details</a>
       <a href="travel.html">Travel</a>
       <a href="faqs.html">FAQs</a>
       <a href="rsvp.html">RSVP</a>
+    </nav>
+    <h1>Details</h1>
+    <p class="sub">Four days in San Juan, October 12 to 15, 2027</p>
+  </header>
+
+  <main class="page">
+    <!-- DAYS: one colored tab per day (Rose, Orange, Tomato, Olive, in that order).
+         Click a tab to open it. Inside each: time and venue, description,
+         Timeline of the day, and Outfit inspiration.
+
+         PHOTO in a tab: put the file in images/events/ and put an <img> inside
+         that day's empty thumb, e.g.
+           <span class="thumb"><img src="images/events/welcome.jpg" alt="Welcome party" /></span>
+         Until then the thumb shows a dashed square.
+
+         TIMELINE: one <li> per moment; replace "Time to come" with the time.
+         OUTFIT INSPIRATION: put photos in images/inspo/ and add <img>s inside that
+         day's <div class="inspo"></div> (keep nothing, not even spaces, between the
+         tags until then). The "coming soon" line hides itself once a photo is in.
+         Remove the "tba" class from a time once it's real. -->
+    <div class="events">
+
+      <details>
+        <summary>
+          <span class="thumb"></span>
+          <span class="title"><span class="day">Tuesday</span><span class="ev">Welcome party</span></span>
+          <span class="date">Oct 12</span><span class="chev" aria-hidden="true">+</span>
+        </summary>
+        <div class="event-body">
+          <p class="time tba">Time and venue to be announced</p>
+          <p>Welcome to San Juan! Kick off the celebration with us. More details to come.</p>
+          <h3>Timeline of the day</h3>
+          <ol class="timeline">
+            <li><span class="t">Time to come</span><div class="moment"><h4>Welcome party</h4></div></li>
+          </ol>
+          <h3>Outfit inspiration</h3>
+          <div class="inspo"></div>
+          <p class="note inspo-soon">Inspiration photos are coming soon.</p>
+        </div>
+      </details>
+
+      <details open>
+        <summary>
+          <span class="thumb"></span>
+          <span class="title"><span class="day">Wednesday</span><span class="ev">Wedding day</span></span>
+          <span class="date">Oct 13</span><span class="chev" aria-hidden="true">+</span>
+        </summary>
+        <div class="event-body">
+          <p class="time tba">Time and venue to be announced</p>
+          <p>The main event. Let us know you're coming on the <a href="rsvp.html">RSVP</a> page.</p>
+          <h3>Timeline of the day</h3>
+          <ol class="timeline">
+            <li><span class="t">Time to come</span><div class="moment"><h4>Guests arrive</h4></div></li>
+            <li><span class="t">Time to come</span><div class="moment"><h4>Ceremony</h4></div></li>
+            <li><span class="t">Time to come</span><div class="moment"><h4>Cocktail hour</h4></div></li>
+            <li><span class="t">Time to come</span><div class="moment"><h4>Reception</h4></div></li>
+          </ol>
+          <h3>Outfit inspiration</h3>
+          <div class="inspo"></div>
+          <p class="note inspo-soon">Inspiration photos are coming soon.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>
+          <span class="thumb"></span>
+          <span class="title"><span class="day">Thursday</span><span class="ev">Beach day</span></span>
+          <span class="date">Oct 14</span><span class="chev" aria-hidden="true">+</span>
+        </summary>
+        <div class="event-body">
+          <p class="time tba">Time and venue to be announced</p>
+          <p>A relaxed day in the sun. Details are coming soon.</p>
+          <h3>Timeline of the day</h3>
+          <ol class="timeline">
+            <li><span class="t">Time to come</span><div class="moment"><h4>Beach day</h4></div></li>
+          </ol>
+          <h3>Outfit inspiration</h3>
+          <div class="inspo"></div>
+          <p class="note inspo-soon">Inspiration photos are coming soon.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>
+          <span class="thumb"></span>
+          <span class="title"><span class="day">Friday</span><span class="ev">To be announced</span></span>
+          <span class="date">Oct 15</span><span class="chev" aria-hidden="true">+</span>
+        </summary>
+        <div class="event-body">
+          <p class="time tba">Time and venue to be announced</p>
+          <p>Details for this day are coming soon.</p>
+          <h3>Timeline of the day</h3>
+          <ol class="timeline">
+            <li><span class="t">Time to come</span><div class="moment"><h4>To be announced</h4></div></li>
+          </ol>
+          <h3>Outfit inspiration</h3>
+          <div class="inspo"></div>
+          <p class="note inspo-soon">Inspiration photos are coming soon.</p>
+        </div>
+      </details>
+
     </div>
-  </nav>
 
-  <!-- CELEBRATION — collapsible, one colored tab per day (Oct 12–15, 2027).
-       Each <summary> shows a photo slot, the day + that day's event, and the
-       date; click to reveal the details underneath. Edit the event name, time,
-       venue, and description for each day.
-
-       PHOTOS: put the image in images/events/ (e.g. images/events/welcome.jpg)
-       and put an <img> inside that day's empty thumb:
-         <span class="thumb"><img src="images/events/welcome.jpg" alt="Welcome party"></span>
-       Until then the thumb shows a dashed placeholder square.
-
-       SUB-EVENTS: copy the .subevents block from Wednesday into any day. -->
-  <section class="soft celebration">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Let's break it down</p>
-        <h2 class="section-title">The Celebration</h2>
-        <div class="divider"></div>
-        <p class="lead">A wedding so special, we're celebrating over several days. Tap a day to see what's happening.</p>
-      </div>
-      <div class="events">
-
-        <details>
-          <summary>
-            <span class="thumb"></span>
-            <span class="title"><span class="day">Tuesday</span> <span class="ev">Welcome Party</span></span>
-            <span class="date">Oct 12</span> <span class="chev">+</span>
-          </summary>
-          <div class="event-body">
-            <p class="when">Time to be announced &middot; [Venue]</p>
-            <p class="desc">Welcome to San Juan! Kick off the celebration with us. More details to come.</p>
-          </div>
-        </details>
-
-        <details open>
-          <summary>
-            <span class="thumb"></span>
-            <span class="title"><span class="day">Wednesday</span> <span class="ev">Wedding Day</span></span>
-            <span class="date">Oct 13</span> <span class="chev">+</span>
-          </summary>
-          <div class="event-body">
-            <p class="when">Time to be announced &middot; [Venue]</p>
-            <p class="desc">The main event. Full timeline to come.</p>
-            <!-- Sub-events for the day: edit times and add/remove as needed. -->
-            <div class="subevents">
-              <div class="se"><h4>Guest Arrival</h4><span>TBA</span></div>
-              <div class="se"><h4>Ceremony</h4><span>TBA</span></div>
-              <div class="se"><h4>Cocktail Hour</h4><span>TBA</span></div>
-              <div class="se"><h4>Reception</h4><span>TBA</span></div>
-            </div>
-          </div>
-        </details>
-
-        <details>
-          <summary>
-            <span class="thumb"></span>
-            <span class="title"><span class="day">Thursday</span> <span class="ev">Beach Day</span></span>
-            <span class="date">Oct 14</span> <span class="chev">+</span>
-          </summary>
-          <div class="event-body">
-            <p class="when">Time to be announced &middot; [Venue]</p>
-            <p class="desc">A relaxed day in the sun. Details for this day are coming soon.</p>
-          </div>
-        </details>
-
-        <details>
-          <summary>
-            <span class="thumb"></span>
-            <span class="title"><span class="day">Friday</span> <span class="ev">Event TBA</span></span>
-            <span class="date">Oct 15</span> <span class="chev">+</span>
-          </summary>
-          <div class="event-body">
-            <p class="when">Time to be announced &middot; [Venue]</p>
-            <p class="desc">Details for this day are coming soon.</p>
-          </div>
-        </details>
-
-      </div>
-    </div>
-  </section>
+    <section class="later cta">
+      <h2>Will you join us?</h2>
+      <p><a class="btn" href="rsvp.html">RSVP</a></p>
+    </section>
+  </main>
 
   <footer>
     <p class="hearts">&#10084;</p>

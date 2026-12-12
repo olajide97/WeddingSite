@@ -21,14 +21,14 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | File | Tab | Notes |
 |------|-----|-------|
 | `index.html` | **Home** | Full-screen photo cover with the tabs across the top, then welcome + live countdown. |
-| `details.html` | **Details** | Ceremony / reception / dress code cards, multi-day celebration (tap a day to open), and schedule. |
+| `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. |
 | `travel.html` | **Travel** | Flights (SJU), getting around, where to stay. |
 | `faqs.html` | **FAQs** | Expandable Q&A. |
 | `rsvp.html` | **RSVP** | RSVP call-to-action (form link to be added). |
 | `story.html` | *(hidden)* | "Our Story" — built but **not linked in the nav yet**. |
 | `styles.css` | — | Shared styles for every page. |
 | `images/cover.jpg` | — | Home page cover photo (resized to 2400px wide, ~1.1 MB). |
-| `fonts/Splatink.otf` | — | Script font for the names on the home cover. |
+| `fonts/Splatink.otf` | — | Script font for the names on the home cover and the page names on the other pages. |
 
 ## Home page cover
 
@@ -43,14 +43,33 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
   over the couple in a new photo, adjust `padding:max(20vh,130px)` on `.cover` in
   `styles.css` (smaller = higher).
 
+## Other pages
+
+Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body class="inner">`):
+
+- **Header band:** the bottom of `images/cover.jpg`, the deck and its reflection in the
+  pond, with the same tabs as the home cover (the current page is underlined in orange),
+  the page name in **Splatink**, and one line under it in italic Cormorant.
+- **Body:** one reading column on the custard background, in Cormorant Garamond.
+- **Details:** one solid colored tab per day (Rose, Orange, Tomato, Olive), then an RSVP button.
+  - **Tab:** photo spot (dashed square), weekday and event, date, "+". Click to open. The
+    wedding day starts open. For a photo, put it in `images/events/` and put
+    `<img src="images/events/NAME.jpg" alt="...">` inside that day's `<span class="thumb"></span>`.
+  - **Inside each tab:** time and venue (placeholders have class `tba`; remove it once real),
+    description, **Timeline of the day** (one `<li>` per moment; replace "Time to come"), and
+    **Outfit inspiration** (put photos in `images/inspo/` and add `<img>`s inside that day's
+    `<div class="inspo"></div>`; the "coming soon" line hides itself once a photo is in).
+- **Travel:** the facts as a two-column list (Fly into, Passports, Getting around, Where to stay).
+- **RSVP:** the dashed button is a placeholder; replace it with `<a class="btn" href="FORM-LINK">RSVP</a>`.
+
 ## Fonts
 
 | Font | Used for | Source |
 |------|----------|--------|
-| Splatink | Names on the home cover | `fonts/Splatink.otf` (self-hosted, preloaded in `index.html`) |
-| Jost | Home tabs and date line | Google Fonts |
-| Cormorant Garamond | Headings on all pages | Google Fonts |
-| Montserrat | Body text, menu, labels | Google Fonts |
+| Splatink | Names on the home cover, page names on the other pages | `fonts/Splatink.otf` (self-hosted, preloaded in `index.html`) |
+| Jost | Tabs, home date line, small details (times, weekdays), footer on the other pages | Google Fonts |
+| Cormorant Garamond | Headings on all pages; body text on the other pages | Google Fonts |
+| Montserrat | Body text on the home page | Google Fonts |
 
 Splatink uses `font-display:block` and is preloaded, so the title stays hidden for a
 moment while it loads instead of flashing a different font first.
@@ -65,11 +84,11 @@ All colors are CSS variables at the top of `styles.css`; change them there.
 
 | Name | Hex | Variable | Used for |
 |------|-----|----------|----------|
-| Blush Rose | `#DC4F7C` | `--rose` | Section labels, dividers, menu bar line, countdown numbers |
-| Tomato Jam | `#C42B34` | `--tomato` | Card titles, links, buttons, active tab, footer background |
+| Blush Rose | `#DC4F7C` | `--rose` | Home section label and divider, countdown numbers, day numbers on Details, link underlines |
+| Tomato Jam | `#C42B34` | `--tomato` | Headings and links on the other pages, the wedding-day band, buttons, footer background |
 | Vanilla Custard | `#FCE9AB` | `--custard` | Shaded sections, home cover text; a lighter tint (`#FEF7E1`) is the page background |
-| Princeton Orange | `#FC8A2D` | `--orange` | Button hover, active-tab and hover underlines, FAQ "+", footer top line |
-| Olive | `#9E9820` | `--olive` | Accent strips on cards and celebration days |
+| Princeton Orange | `#FC8A2D` | `--orange` | Button hover, current-tab and hover underlines, footer top line |
+| Olive | `#9E9820` | `--olive` | The fourth day's tab on Details |
 
 Body text uses a deep shade of Tomato Jam (`#4A1A1F`) so paragraphs stay readable.
 

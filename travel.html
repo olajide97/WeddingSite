@@ -4,62 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Travel — The Oloruntimilehins</title>
-  <meta name="description" content="Travel information for the Oloruntimilehins wedding in San Juan, Puerto Rico — flights, getting around, and where to stay." />
+  <meta name="description" content="Planning your trip to San Juan, Puerto Rico for the Oloruntimilehins' wedding, October 2027." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/Splatink.otf" as="font" type="font/otf" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="inner">
 
-  <nav>
-    <div class="wrap">
+  <!-- Page header: the cover photo's pond, the same tabs as the home cover,
+       and the page name in Splatink. To SHOW "Our Story", remove the comment
+       markers around its link here and on every other page. -->
+  <header class="pagehead">
+    <nav class="cover-nav" aria-label="Pages">
       <a href="index.html">Home</a>
       <!-- <a href="story.html">Our Story</a> -->
       <a href="details.html">Details</a>
-      <a href="travel.html" class="active">Travel</a>
+      <a href="travel.html" aria-current="page">Travel</a>
       <a href="faqs.html">FAQs</a>
       <a href="rsvp.html">RSVP</a>
-    </div>
-  </nav>
-
-  <header class="page-header">
-    <p class="eyebrow">Getting there</p>
+    </nav>
     <h1>Travel</h1>
-    <div class="divider"></div>
-    <p class="lead">Everything you need to plan your trip to San Juan, Puerto Rico. (No passport needed for U.S. travelers — Puerto Rico is a U.S. territory.)</p>
+    <p class="sub">Planning your trip to San Juan, Puerto Rico</p>
   </header>
 
-  <section style="padding-top:24px">
-    <div class="wrap">
-      <div class="cards">
-        <div class="card">
-          <h3>Fly Into</h3>
-          <p class="when">SJU</p>
-          <p class="addr">Luis Mu&ntilde;oz Mar&iacute;n International Airport, San Juan</p>
-        </div>
-        <div class="card">
-          <h3>Getting Around</h3>
-          <p class="when">To be announced</p>
-          <p class="addr">Taxi, rideshare, and rental car options &mdash; recommendations coming soon</p>
-        </div>
-        <div class="card">
-          <h3>Where to Stay</h3>
-          <p class="when">To be announced</p>
-          <p class="addr">Hotel block &amp; recommended areas coming soon</p>
-        </div>
+  <main class="page">
+    <dl class="facts">
+      <div>
+        <dt>Fly into</dt>
+        <dd><span class="code">SJU</span>Luis Mu&ntilde;oz Mar&iacute;n International Airport, San Juan.</dd>
       </div>
-    </div>
-  </section>
+      <div>
+        <dt>Passports</dt>
+        <dd>Not needed if you're traveling from the U.S. Puerto Rico is a U.S. territory, so it's a domestic flight and a standard ID is all you need.</dd>
+      </div>
+      <div>
+        <dt>Getting around</dt>
+        <dd>Taxi, rideshare and rental car recommendations are coming soon.</dd>
+      </div>
+      <div>
+        <dt>Where to stay</dt>
+        <dd>Our hotel block and recommended neighborhoods are coming soon.</dd>
+      </div>
+    </dl>
 
-  <section class="soft">
-    <div class="wrap center">
-      <p class="eyebrow">Good to know</p>
-      <h2 class="section-title">Making the most of your stay</h2>
-      <div class="divider"></div>
-      <p class="lead">We'll add tips on things to do, the weather in October, and travel timing here soon. Check back closer to the date, or reach out with any questions.</p>
-    </div>
-  </section>
+    <section class="later">
+      <h2>Making the most of your stay</h2>
+      <p>We'll add things to do, what October weather is like, and when to arrive. Check back closer to the date, or reach out with any questions.</p>
+    </section>
+  </main>
 
   <footer>
     <p class="hearts">&#10084;</p>

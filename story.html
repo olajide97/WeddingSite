@@ -3,62 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- ============================================================
-       OUR STORY — this page is HIDDEN for now: it is not linked in
-       the nav on any page. To publish it, uncomment the
-       <a href="story.html">Our Story</a> link in the nav of
-       index / details / travel / faqs / rsvp (and here). The page
-       itself is already live-ready whenever you add real content.
-       ============================================================ -->
   <title>Our Story — The Oloruntimilehins</title>
-  <meta name="description" content="The story of the Oloruntimilehins." />
+  <meta name="description" content="How the Oloruntimilehins met, and the road to San Juan." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/Splatink.otf" as="font" type="font/otf" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="inner">
 
-  <nav>
-    <div class="wrap">
+  <!-- Page header: the cover photo's pond, the same tabs as the home cover,
+       and the page name in Splatink. To SHOW "Our Story", remove the comment
+       markers around its link here and on every other page. -->
+  <header class="pagehead">
+    <nav class="cover-nav" aria-label="Pages">
       <a href="index.html">Home</a>
-      <!-- <a href="story.html" class="active">Our Story</a> -->
+      <!-- <a href="story.html" aria-current="page">Our Story</a> -->
       <a href="details.html">Details</a>
       <a href="travel.html">Travel</a>
       <a href="faqs.html">FAQs</a>
       <a href="rsvp.html">RSVP</a>
-    </div>
-  </nav>
-
-  <header class="page-header">
-    <p class="eyebrow">How it began</p>
+    </nav>
     <h1>Our Story</h1>
-    <div class="divider"></div>
+    <p class="sub">How it began</p>
   </header>
 
-  <section style="padding-top:24px">
-    <div class="wrap">
-      <p class="story">Our story is still being written — check back soon for the tale of how we met, the proposal, and why this day means so much to us.</p>
-    </div>
-  </section>
+  <main class="page">
+    <p>Our story is still being written. Check back soon for how we met, the proposal, and why this day means so much to us.</p>
 
-  <!-- GALLERY (optional) — swap the background-image URLs for your own photos
-       once you add them to the Space (e.g. background-image:url('photo1.jpg')). -->
-  <section class="soft">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Moments</p>
-        <h2 class="section-title">Gallery</h2>
-        <div class="divider"></div>
-      </div>
+    <!-- GALLERY (optional): swap the background-image URLs for your own photos
+         once you add them to images/ (e.g. background-image:url('images/photo1.jpg')). -->
+    <section class="later">
+      <h2>Gallery</h2>
       <div class="gallery">
         <div style="background-image:url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=60')"></div>
         <div style="background-image:url('https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=600&q=60')"></div>
         <div style="background-image:url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=600&q=60')"></div>
         <div style="background-image:url('https://images.unsplash.com/photo-1460978812857-470ed1c77af0?auto=format&fit=crop&w=600&q=60')"></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <footer>
     <p class="hearts">&#10084;</p>
