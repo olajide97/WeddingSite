@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Oloruntimilehins — Wedding · October 13, 2027</title>
+  <meta name="description" content="Join us in San Juan, Puerto Rico to celebrate the wedding of the Oloruntimilehins on October 13, 2027." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="fonts/Splatink.otf" as="font" type="font/otf" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       COVER — full-screen photo with the page tabs as outlined
+       buttons (home page only; other pages keep the top nav bar).
+       To SHOW "Our Story", delete the comment markers around the
+       Our Story link below (and in the nav on the other pages).
+       ============================================================ -->
+  <header class="cover">
+    <nav class="cover-nav" aria-label="Pages">
+      <a href="index.html" aria-current="page">Home</a>
+      <!-- <a href="story.html">Our Story</a> -->
+      <a href="details.html">Details</a>
+      <a href="travel.html">Travel</a>
+      <a href="faqs.html">FAQs</a>
+      <a href="rsvp.html">RSVP</a>
+    </nav>
+    <div class="cover-inner">
+      <h1><span class="the">The</span> <span class="fam">Oloruntimilehins</span></h1>
+      <p class="meta">October 13, 2027 <span class="dot">&bull;</span> San Juan, Puerto Rico</p>
+    </div>
+    <a class="scroll" href="#welcome" aria-label="Scroll down"></a>
+  </header>
+
+  <!-- WELCOME — "pond": mirrored cover photo continues the water down to the footer -->
+  <section id="welcome" class="pond">
+    <div class="wrap center">
+      <p class="eyebrow">Welcome</p>
+      <h2 class="section-title">We can't wait to celebrate with you</h2>
+      <div class="divider"></div>
+      <div class="countdown" id="countdown" style="margin:10px 0 34px"></div>
+      <p class="lead">
+        Join us in beautiful San Juan, Puerto Rico.
+      </p>
+      <p class="center"><a class="btn" href="rsvp.html">RSVP</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="hearts">&#10084;</p>
+    <p>The Oloruntimilehins &middot; October 13, 2027 &middot; San Juan, Puerto Rico</p>
+  </footer>
+
+  <script>
+    // Countdown — wedding date (YYYY-MM-DDTHH:MM:SS)
+    var WEDDING_DATE = new Date("2027-10-13T15:00:00");
+    function tick(){
+      var now = new Date(), diff = WEDDING_DATE - now, el = document.getElementById("countdown");
+      if(!el) return;
+      if(diff <= 0){ el.innerHTML = '<div><div class="num">&#10084;</div><div class="lbl">Today!</div></div>'; return; }
+      var d = Math.floor(diff/86400000),
+          h = Math.floor(diff%86400000/3600000),
+          m = Math.floor(diff%3600000/60000),
+          s = Math.floor(diff%60000/1000);
+      el.innerHTML = cell(d,"Days")+cell(h,"Hours")+cell(m,"Minutes")+cell(s,"Seconds");
+    }
+    function cell(n,l){return '<div><div class="num">'+n+'</div><div class="lbl">'+l+'</div></div>';}
+    tick(); setInterval(tick,1000);
+  </script>
+</body>
+</html>

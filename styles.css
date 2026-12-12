@@ -1,0 +1,220 @@
+/* ============================================================
+   Shared styles for The Oloruntimilehins wedding site
+   Linked by every page: index / details / travel / faqs / rsvp / story
+   ============================================================ */
+:root{
+  /* Wedding palette */
+  --rose:#DC4F7C;          /* Blush Rose */
+  --tomato:#C42B34;        /* Tomato Jam */
+  --custard:#FCE9AB;       /* Vanilla Custard */
+  --orange:#FC8A2D;        /* Princeton Orange */
+  --olive:#9E9820;         /* Olive */
+  /* Roles (built from the palette) */
+  --bg:#FEF7E1;            /* light tint of Vanilla Custard */
+  --ink:#4A1A1F;           /* deep Tomato Jam, for readable body text */
+  --muted:#7D4A44;
+  --accent:var(--rose);
+  --accent-dark:var(--tomato);
+  --line:#F4D98C;          /* deeper custard */
+  --card:#FFFBEE;
+  --serif:"Cormorant Garamond", Georgia, serif;
+  --sans:"Montserrat", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;line-height:1.7}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:.5px}
+a{color:var(--accent-dark);text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+section{padding:80px 0}
+.eyebrow{text-transform:uppercase;letter-spacing:4px;font-size:.72rem;font-weight:600;color:var(--accent);margin-bottom:14px}
+h2.section-title{font-size:2.4rem;margin-bottom:8px;text-align:center}
+.section-head{text-align:center;margin-bottom:48px}
+.divider{width:60px;height:1px;background:var(--accent);margin:18px auto}
+.lead{max-width:640px;margin:0 auto;text-align:center;color:var(--muted)}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:20;background:rgba(254,247,225,.94);backdrop-filter:blur(8px);border-bottom:3px solid var(--rose)}
+nav .wrap{display:flex;justify-content:center;gap:28px;padding:16px 24px;flex-wrap:wrap}
+nav a{text-transform:uppercase;letter-spacing:2px;font-size:.72rem;color:var(--muted)}
+nav a:hover{color:var(--tomato)}
+nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
+
+/* HERO (home) */
+.hero{min-height:88vh;display:flex;align-items:center;justify-content:center;text-align:center;
+  background:linear-gradient(rgba(251,247,243,.55),rgba(251,247,243,.85)),
+  url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=70") center/cover;}
+.hero .names{font-size:clamp(3rem,9vw,6rem);line-height:1.05;margin:10px 0}
+.hero .amp{display:block;font-size:.5em;font-style:italic;color:var(--accent);margin:4px 0}
+.hero .date{letter-spacing:5px;text-transform:uppercase;font-size:.9rem;margin-top:18px}
+.hero .place{color:var(--muted);margin-top:6px}
+
+/* Splatink (Måns Grebäck) — personal-use license, file in fonts/ */
+/* font-display:block = keep the title invisible (up to ~3s) until Splatink loads,
+   instead of flashing a different font first. index.html also preloads the file. */
+@font-face{font-family:"Splatink";src:url("fonts/Splatink.otf") format("opentype");font-display:block}
+
+/* COVER (home) — Pixieset-style full-screen photo */
+.cover{position:relative;height:100vh;height:100svh;min-height:560px;display:flex;justify-content:center;
+  align-items:flex-start;text-align:center;color:var(--custard);padding:max(20vh,130px) 16px 0}
+/* Cover photo — shared by the cover and its mirror image in .pond below */
+.cover,.pond::before{background:linear-gradient(rgba(0,0,0,.34),rgba(0,0,0,.2) 45%,rgba(0,0,0,.06) 62%,rgba(0,0,0,.3)),
+  url("images/cover.jpg") center 62%/cover no-repeat}
+
+/* POND (home welcome) — extends the pond from the cover photo down to the
+   footer's orange line.
+   ::before = the cover photo flipped in place (same size as .cover), so its top
+   edge mirrors the cover's bottom edge exactly. It is masked to show only the
+   water (~the bottom 1/5 of the cover) and fades out before the deck would
+   appear upside down, into the pond's own color (#343411 = the water's average
+   color under the cover's bottom tint). ::after deepens it slightly for text. */
+.pond{--cover-h:max(100vh,560px);position:relative;overflow:hidden;isolation:isolate;background:#343411;
+  color:var(--custard);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+@supports (height:100svh){.pond{--cover-h:max(100svh,560px)}}
+.pond::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--cover-h);
+  transform:scaleY(-1);z-index:-2;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to top,#000 0,#000 calc(var(--cover-h)*.07),transparent calc(var(--cover-h)*.19));
+  mask-image:linear-gradient(to top,#000 0,#000 calc(var(--cover-h)*.07),transparent calc(var(--cover-h)*.19))}
+.pond::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.14) 220px,rgba(0,0,0,.26))}
+.pond .eyebrow,.pond h2.section-title,.pond .lead,.pond .countdown .num{color:var(--custard)}
+.pond .countdown .lbl{color:var(--custard);opacity:.85}
+.pond .divider{background:var(--orange)}
+.pond a:not(.btn){color:var(--custard);text-decoration:underline;text-decoration-color:var(--orange);
+  text-decoration-thickness:2px;text-underline-offset:4px}
+.pond a:not(.btn):hover{color:var(--orange)}
+.pond .btn{text-shadow:none}
+.cover-inner{max-width:1200px}
+/* Title: small script "THE" stacked over the big script family name */
+.cover h1{font-family:"Splatink",cursive;font-weight:400;line-height:1;letter-spacing:0;
+  font-variant-ligatures:none;font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0,"rlig" 0;
+  text-shadow:0 2px 24px rgba(0,0,0,.28)}
+.cover h1 .the{display:block;font-size:clamp(1.7rem,3.8vw,4rem);text-transform:uppercase;letter-spacing:.08em;
+  margin-bottom:.02em}
+.cover h1 .fam{display:block;font-size:clamp(3rem,9.5vw,10rem);letter-spacing:.015em}
+.cover .meta{font-family:"Jost",var(--sans);font-size:clamp(.72rem,1.25vw,1.1rem);font-weight:500;
+  letter-spacing:.42em;text-transform:uppercase;margin-top:clamp(18px,3.5vw,48px);
+  text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.4)}
+.cover .meta .dot{display:inline-block;margin:0 .9em 0 .5em}
+/* Tabs: plain spaced capitals across the top, divided by thin bars */
+.cover-nav{position:absolute;top:28px;left:0;right:0;z-index:2;display:flex;flex-wrap:wrap;
+  justify-content:center;row-gap:10px;padding:0 16px;background:none;border:0;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.cover-nav a{position:relative;color:var(--custard);padding:4px clamp(14px,2.6vw,42px);
+  font-family:"Jost",var(--sans);font-size:clamp(.72rem,1.05vw,.95rem);font-weight:500;
+  letter-spacing:.3em;text-transform:uppercase;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.5),0 0 14px rgba(0,0,0,.35);
+  transition:opacity .3s ease}
+.cover-nav a + a::before{content:"";position:absolute;left:0;top:50%;width:1px;height:1.1em;
+  margin-top:-.55em;background:currentColor;opacity:.85;pointer-events:none}
+.cover-nav a::after{content:"";position:absolute;left:50%;bottom:-5px;width:0;height:2px;
+  background:var(--orange);transition:width .3s ease,left .3s ease}
+.cover-nav a:hover::after,.cover-nav a:focus-visible::after{left:calc(50% - 20px);width:40px}
+.cover-nav a:hover,.cover-nav a:focus-visible{outline:none}
+.cover .scroll{position:absolute;left:50%;bottom:30px;width:14px;height:14px;margin-left:-7px;
+  border-right:1px solid var(--custard);border-bottom:1px solid var(--custard);transform:rotate(45deg);opacity:.85;
+  animation:cover-bob 2.2s ease-in-out infinite}
+@keyframes cover-bob{0%,100%{translate:0 0}50%{translate:0 6px}}
+@media (prefers-reduced-motion:reduce){.cover .scroll{animation:none}.cover-nav a{transition:none}}
+@media (max-width:600px){
+  .cover{padding-top:150px}
+  .cover .meta{letter-spacing:.22em;font-size:.66rem;line-height:2}
+  .cover .meta .dot{margin:0 .5em}
+  .cover-nav{top:18px}
+  .cover-nav a{padding:4px 10px;font-size:.66rem;letter-spacing:.18em}
+}
+
+/* COUNTDOWN */
+.countdown{display:flex;justify-content:center;gap:28px;margin-top:34px;flex-wrap:wrap}
+.countdown div{min-width:68px}
+.countdown .num{font-family:var(--serif);font-size:2.2rem;font-weight:600;color:var(--rose)}
+.countdown .lbl{text-transform:uppercase;letter-spacing:2px;font-size:.62rem;font-weight:500;color:var(--muted)}
+@media (max-width:600px){.countdown{gap:12px}.countdown div{min-width:62px}.countdown .lbl{letter-spacing:1px}}
+
+/* PAGE HEADER (interior pages) */
+.page-header{text-align:center;padding:72px 24px 24px}
+.page-header h1{font-size:clamp(2.4rem,6vw,3.6rem)}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--rose);border-radius:10px;
+  padding:32px 26px;text-align:center}
+.card:nth-child(3n+2){border-top-color:var(--orange)}
+.card:nth-child(3n+3){border-top-color:var(--olive)}
+.card h3{font-size:1.5rem;margin-bottom:6px;color:var(--tomato)}
+.card .when{color:var(--accent-dark);font-weight:500;margin:10px 0 4px}
+.card .addr{color:var(--muted);font-size:.9rem}
+
+/* STORY */
+.story{max-width:680px;margin:0 auto;text-align:center;font-family:var(--serif);font-size:1.35rem;color:var(--ink)}
+
+/* SCHEDULE / TIMELINE */
+.timeline{max-width:560px;margin:0 auto}
+.timeline .row{display:flex;gap:22px;padding:18px 0;border-bottom:1px solid var(--line)}
+.timeline .time{font-family:var(--serif);font-size:1.25rem;color:var(--accent-dark);min-width:90px}
+.timeline .what{font-size:.95rem}
+
+/* EVENTS (details: multi-day celebration, tap a day to open)
+   Each day is a solid palette-colored tab: Rose, Orange, Tomato, Olive (repeats).
+   Text is Vanilla Custard, except deep wine on Orange for readability. */
+.celebration{min-height:calc(100vh - 160px)}
+.events{max-width:720px;margin:0 auto;display:grid;gap:14px}
+.events details{background:var(--rose);color:var(--custard);border:0;border-radius:12px;overflow:hidden}
+.events details:nth-child(4n+2){background:var(--orange);color:var(--ink)}
+.events details:nth-child(4n+3){background:var(--tomato)}
+.events details:nth-child(4n+4){background:var(--olive)}
+.events summary{display:grid;grid-template-columns:72px 1fr auto auto;grid-template-areas:"thumb title date chev";
+  align-items:center;column-gap:16px;padding:14px 22px;cursor:pointer;list-style:none;transition:background-color .2s ease}
+.events summary::-webkit-details-marker{display:none}
+.events summary:hover{background:rgba(255,255,255,.08)}
+.events summary:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:12px}
+/* Photo slot: dashed placeholder until an <img> is put inside */
+.events .thumb{grid-area:thumb;width:72px;height:72px;border-radius:10px;border:2px dashed currentColor;opacity:.55}
+.events .thumb:has(img){border:0;opacity:1}
+.events .thumb img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.events .title{grid-area:title;display:flex;flex-direction:column;min-width:0}
+.events .day{text-transform:uppercase;letter-spacing:2px;font-size:.7rem;font-weight:600;opacity:.85}
+.events .ev{font-family:var(--serif);font-size:1.45rem;font-weight:600;line-height:1.25}
+.events .date{grid-area:date;font-size:.8rem;font-weight:500;opacity:.85}
+.events .chev{grid-area:chev;font-size:1.4rem;line-height:1;transition:transform .25s ease}
+.events details[open] .chev{transform:rotate(45deg)}
+.events .event-body{padding:0 22px 20px 110px}
+.events .event-body .when{font-weight:600}
+.events .event-body .desc{margin-top:4px;opacity:.92}
+.events .subevents{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.events .se{background:rgba(255,255,255,.16);border-radius:8px;padding:10px 12px}
+.events .se h4{font-family:var(--serif);font-size:1.05rem;font-weight:600}
+.events .se span{font-size:.8rem;opacity:.85}
+@media (max-width:600px){
+  .events summary{grid-template-columns:56px 1fr auto;grid-template-areas:"thumb title chev" "thumb date chev";
+    column-gap:12px;row-gap:2px;padding:12px 16px}
+  .events .thumb{width:56px;height:56px}
+  .events .date{align-self:start}
+  .events .ev{font-size:1.25rem}
+  .events .event-body{padding:0 16px 18px}
+}
+
+/* FAQ */
+.faq{max-width:720px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{font-family:var(--serif);font-size:1.3rem;color:var(--ink);cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";float:right;color:var(--orange)}
+.faq details[open] summary::after{content:"\2013"}
+.faq p{margin-top:12px;color:var(--muted)}
+
+/* GALLERY */
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.gallery div{aspect-ratio:1;background:var(--line) center/cover;border-radius:6px}
+
+/* CTA / BUTTONS */
+.center{text-align:center}
+.btn{display:inline-block;background:var(--tomato);color:var(--custard);padding:15px 40px;border-radius:40px;
+  text-transform:uppercase;letter-spacing:2px;font-size:.78rem;font-weight:500;margin-top:10px;transition:.2s}
+.btn:hover{background:var(--orange);color:var(--ink)}
+.soft{background:var(--custard)}
+
+footer{text-align:center;padding:48px 24px;background:var(--tomato);color:var(--custard);font-size:.82rem;
+  border-top:4px solid var(--orange)}
+footer .hearts{color:var(--custard);font-size:1.1rem}
+footer a{color:var(--custard);text-decoration:underline}
