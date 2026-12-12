@@ -2,7 +2,7 @@
 // Talks to Supabase through database functions (see supabase/setup.sql):
 //   find_invite_by_name(name)     -> { code, name } for exactly one matching guest, else null
 //   get_invite(code)              -> guest name, plus-one rule, invited events + current answers
-//   submit_rsvp(code, responses)  -> saves the answers
+//   submit_rsvp(code, responses, details) -> saves the answers and the guest's details
 // Lookups that miss too often are refused for a while with the error 'rate_limited'.
 
 // Pinned version: update deliberately, after testing the form.
@@ -16,6 +16,11 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = 'https://bdyrulaypjeuwcimyjjd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ZtY9tQ-q8A4rknsijfH_4g_EZ4kGNWQ';
 // ----------------------------------------------------------------------------
+
+// The fun question on the form. Change the wording here (the only place it lives).
+// Each answer is saved with the wording it was given under, and a guest's old answer
+// only comes back into the box if the wording still matches.
+const FUN_QUESTION = 'What song will get you on the dance floor?';
 
 const configured = !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_KEY.startsWith('YOUR-');
 const db = configured
@@ -37,6 +42,17 @@ let foundCode = '';   // the code behind a name match, used once the guest confi
 const NOT_FOUND = "We couldn't find that name. Try the name on your invitation, or use your code.";
 const RATE_LIMITED = 'Too many tries. Please wait a few minutes or use the code on your invitation.';
 const NOT_CONNECTED = 'RSVPs are not connected yet. Please check back soon.';
+const NO_CONTACT = 'Please add a phone number or email so we can reach you.';
+const BAD_EMAIL = 'Please check your email address.';
+const BAD_PHONE = 'Please check your phone number.';
+const DATES_REVERSED = 'Your leave date is before your arrival date.';
+const DATES_OUTSIDE = 'Please pick trip dates in October 2027.';
+// The database checks the same rules; its messages map back to the same copy.
+const SERVER_COPY = {
+  'Phone or email required': NO_CONTACT,
+  'Invalid email': BAD_EMAIL,
+  'Invalid phone': BAD_PHONE,
+};
 
 function isRateLimited(error) {
   return error?.message === 'rate_limited';
@@ -53,6 +69,11 @@ function show(panel) {
 
 function busy(form, on) {
   for (const b of form.querySelectorAll('button')) b.disabled = on;
+}
+
+function shortDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 function formatDate(iso) {
@@ -167,6 +188,7 @@ function renderEvents() {
   const firstName = invite.name.split(' ')[0];
   $('hello').textContent = `Hello, ${firstName}`;
   eventList.replaceChildren();
+  fillDetails(invite.details);
 
   if (!invite.events.length) {
     eventList.append(el('p', { class: 'intro' }, "We don't have any events on your invitation yet. Please reach out to us."));
@@ -213,6 +235,70 @@ function renderEvents() {
     block.addEventListener('change', () => block.classList.remove('needs-answer'));
     eventList.append(block);
   }
+  updateShirts();
+}
+
+// ---- About you: contact, trip, shirts, song ---------------------------------
+
+function fillDetails(d) {
+  d ??= {};
+  $('phone').value = d.phone || '';
+  $('email').value = d.email || '';
+  $('arrive').value = d.arrival_date || '';
+  $('leave').value = d.departure_date || '';
+  $('shirt-size').value = d.shirt_size || '';
+  $('plus-shirt-size').value = d.plus_one_shirt_size || '';
+  // an answer given under different wording belongs to a different question
+  $('fun-answer').value = d.fun_question === FUN_QUESTION ? d.fun_answer || '' : '';
+}
+
+// Shirt sizes only matter for guests who are coming; the plus one's size only
+// when a plus one is coming to at least one accepted event.
+function updateShirts() {
+  let coming = false;
+  let bringing = false;
+  for (const block of eventList.querySelectorAll('.rsvp-event')) {
+    if (!block.querySelector('input[value=yes]')?.checked) continue;
+    coming = true;
+    if (block.querySelector('.plus-one input[type=checkbox]')?.checked) bringing = true;
+  }
+  $('shirts').hidden = !coming;
+  $('plus-shirt-wrap').hidden = !bringing;
+}
+
+function collectDetails() {
+  const phone = $('phone').value.trim();
+  const email = $('email').value.trim();
+  const arrive = $('arrive');
+  const leave = $('leave');
+  const fail = (problem, field) => ({ details: null, problem, field });
+
+  if (!phone && !email) return fail(NO_CONTACT, $('phone'));
+  if (email && !email.includes('@')) return fail(BAD_EMAIL, $('email'));
+  if (phone && phone.replace(/\D/g, '').length < 7) return fail(BAD_PHONE, $('phone'));
+  for (const box of [arrive, leave]) {
+    if (box.validity.badInput || box.validity.rangeUnderflow || box.validity.rangeOverflow) {
+      return fail(DATES_OUTSIDE, box);
+    }
+  }
+  if (arrive.value && leave.value && leave.value < arrive.value) return fail(DATES_REVERSED, leave);
+
+  const shirtsShown = !$('shirts').hidden;
+  const plusShown = shirtsShown && !$('plus-shirt-wrap').hidden;
+  return {
+    details: {
+      phone: phone || null,
+      email: email || null,
+      arrival_date: arrive.value || null,
+      departure_date: leave.value || null,
+      shirt_size: shirtsShown ? $('shirt-size').value || null : null,
+      plus_one_shirt_size: plusShown ? $('plus-shirt-size').value || null : null,
+      fun_question: FUN_QUESTION,
+      fun_answer: $('fun-answer').value.trim() || null,
+    },
+    problem: null,
+    field: null,
+  };
 }
 
 function collectAnswers() {
@@ -249,29 +335,36 @@ async function submit() {
     firstProblem.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
+  const { details, problem, field } = collectDetails();
+  if (problem) {
+    setStatus(problem, true);
+    field.focus();
+    return;
+  }
 
   busy(answersForm, true);
   setStatus('Sending your RSVP…');
-  const { error } = await db.rpc('submit_rsvp', { p_code: code, p_responses: responses });
+  const { error } = await db.rpc('submit_rsvp', { p_code: code, p_responses: responses, p_details: details });
   busy(answersForm, false);
 
   if (error) {
-    setStatus('Your RSVP did not go through. Please try again.', true);
+    setStatus(SERVER_COPY[error.message] || 'Your RSVP did not go through. Please try again.', true);
     console.error(error);
     return;
   }
+  invite.details = details;
 
   // keep the on-page copy in sync so "Change my answers" starts from what was sent
   for (const r of responses) {
     const ev = invite.events.find((e) => e.id === r.event_id);
     Object.assign(ev, { attending: r.attending, bringing_plus_one: r.bringing_plus_one, plus_one_name: r.plus_one_name });
   }
-  showSummary(responses);
+  showSummary(responses, details);
 }
 
 // ---- Step 3: thank you ------------------------------------------------------
 
-function showSummary(responses) {
+function showSummary(responses, details) {
   const coming = responses.filter((r) => r.attending).length;
   $('done-msg').textContent = coming
     ? "We've got your RSVP and can't wait to celebrate with you in San Juan."
@@ -286,12 +379,27 @@ function showSummary(responses) {
     list.append(el('li', {}, el('span', { class: 'ev-name' }, ev.name), el('span', {}, answer)));
   }
 
+  const row = (label, value) => list.append(el('li', { class: 'about' }, el('span', {}, label), el('span', {}, value)));
+  const { arrival_date: a, departure_date: d } = details;
+  if (a && d) row('Your trip', `${shortDate(a)} to ${shortDate(d)}`);
+  else if (a) row('Your trip', `Arriving ${shortDate(a)}`);
+  else if (d) row('Your trip', `Leaving ${shortDate(d)}`);
+  if (details.shirt_size || details.plus_one_shirt_size) {
+    const sizes = [details.shirt_size && `You: ${details.shirt_size}`,
+                   details.plus_one_shirt_size && `Plus one: ${details.plus_one_shirt_size}`];
+    row('Shirt size', sizes.filter(Boolean).join(', '));
+  }
+  if (details.fun_answer) row('Song', details.fun_answer);
+
   setStatus('');
   show(donePanel);
   donePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ---- Wiring -----------------------------------------------------------------
+
+$('fun-label').textContent = FUN_QUESTION;
+eventList.addEventListener('change', updateShirts);
 
 lookupForm.addEventListener('submit', (e) => {
   e.preventDefault();

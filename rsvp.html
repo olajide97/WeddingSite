@@ -71,6 +71,71 @@
       <h2 id="hello"></h2>
       <p class="intro">Let us know for each event. You can come back and change your answers any time.</p>
       <div id="event-list"></div>
+
+      <!-- About you: saved with every send, as a new row in guest_details (history kept) -->
+      <div class="rsvp-details">
+        <div class="details-block">
+          <h3>How can we reach you?</h3>
+          <p class="hint">A phone number or an email, so we can send you updates.</p>
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" />
+            </div>
+            <div>
+              <label class="field-label" for="email">Email</label>
+              <input id="email" name="email" type="email" maxlength="200" autocomplete="email" spellcheck="false" />
+            </div>
+          </div>
+        </div>
+
+        <div class="details-block">
+          <h3>Your trip</h3>
+          <p class="hint">When will you be in Puerto Rico? Leave these blank if you're not sure yet.</p>
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="arrive">Arriving</label>
+              <input id="arrive" name="arrive" type="date" min="2027-10-01" max="2027-10-31" />
+            </div>
+            <div>
+              <label class="field-label" for="leave">Leaving</label>
+              <input id="leave" name="leave" type="date" min="2027-10-01" max="2027-10-31" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Shown once any event is accepted -->
+        <div id="shirts" class="details-block" hidden>
+          <h3>Shirt sizes</h3>
+          <p class="hint">We may make matching shirts for the trip.</p>
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="shirt-size">Your size</label>
+              <select id="shirt-size" name="shirt-size">
+                <option value="">Choose a size</option>
+                <option>XS</option><option>S</option><option>M</option><option>L</option>
+                <option>XL</option><option>2XL</option><option>3XL</option>
+              </select>
+            </div>
+            <!-- Shown when a plus one is coming to an accepted event -->
+            <div id="plus-shirt-wrap" hidden>
+              <label class="field-label" for="plus-shirt-size">Your plus one's size</label>
+              <select id="plus-shirt-size" name="plus-shirt-size">
+                <option value="">Choose a size</option>
+                <option>XS</option><option>S</option><option>M</option><option>L</option>
+                <option>XL</option><option>2XL</option><option>3XL</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- The question's wording lives in FUN_QUESTION at the top of rsvp.js -->
+        <div class="details-block">
+          <label class="fun-label" id="fun-label" for="fun-answer"></label>
+          <input id="fun-answer" name="fun-answer" type="text" maxlength="200" placeholder="Song and artist" />
+        </div>
+      </div>
+
       <div class="actions"><button class="btn" type="submit">Send my RSVP</button></div>
       <p class="actions"><button class="link-btn" type="button" data-action="restart">Not you? Search again</button></p>
     </form>
