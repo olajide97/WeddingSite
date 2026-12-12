@@ -1,0 +1,61 @@
+-- Name search and lookup rate limit. Run the whole file in Supabase (SQL Editor or MCP execute_sql).
+-- Passes when it returns one row: result = ok. Any failed assert rolls everything back.
+do $$
+declare
+  r   jsonb;
+  i   int;
+  msg text;
+begin
+  perform set_config('request.headers', '{"x-forwarded-for":"zztest-a"}', true);
+  delete from private.lookup_misses where client like 'zztest-%';
+
+  insert into public.guests (full_name, invite_code, alternate_names) values
+    ('José García-Lopez', 'ZZT001', '{}'),
+    ('Bob Smith',         'ZZT002', '{"Robert Smith"}'),
+    ('Sam Twin',          'ZZT003', '{}'),
+    ('Sam Twin',          'ZZT004', '{}'),
+    ('Dara O''Brien',     'ZZT005', '{}');
+
+  assert (public.find_invite_by_name('  jose   GARCIA lopez ')->>'code') = 'ZZT001', 'case, accents, hyphen, spaces';
+  assert (public.find_invite_by_name('Jose Garcia-Lopez')->>'code') = 'ZZT001', 'hyphen kept as typed';
+  assert (public.find_invite_by_name('robert smith')->>'name') = 'Bob Smith', 'alternate name shows real name';
+  assert (public.find_invite_by_name('dara obrien')->>'code') = 'ZZT005', 'apostrophe dropped';
+  assert public.find_invite_by_name('sam twin') is null, 'ambiguous name returns nothing';
+  assert public.find_invite_by_name('jose') is null, 'one word returns nothing';
+  assert public.find_invite_by_name('jose garc') is null, 'no partial matches';
+
+  -- Rate limit: 10 misses (names and codes) in 10 minutes, then refused
+  perform set_config('request.headers', '{"x-forwarded-for":"zztest-b"}', true);
+  for i in 1..7 loop
+    assert public.find_invite_by_name('nobody here') is null, 'miss before limit';
+  end loop;
+  for i in 1..3 loop
+    assert public.get_invite('ZZZ999') is null, 'code miss before limit';
+  end loop;
+
+  msg := null;
+  begin
+    perform public.find_invite_by_name('nobody here');
+  exception when others then msg := sqlerrm;
+  end;
+  assert msg = 'rate_limited', 'name lookup refused after 10 misses, got ' || coalesce(msg, 'no error');
+
+  msg := null;
+  begin
+    perform public.get_invite('ZZT001');
+  exception when others then msg := sqlerrm;
+  end;
+  assert msg = 'rate_limited', 'code lookup refused after 10 misses, got ' || coalesce(msg, 'no error');
+
+  -- Hits never count toward the limit
+  perform set_config('request.headers', '{"x-forwarded-for":"zztest-c"}', true);
+  for i in 1..15 loop
+    assert (public.find_invite_by_name('bob smith')->>'code') = 'ZZT002', 'hits are not limited';
+  end loop;
+
+  delete from public.guests where invite_code like 'ZZT00%';
+  delete from private.lookup_misses where client like 'zztest-%';
+end;
+$$;
+
+select 'ok' as result;

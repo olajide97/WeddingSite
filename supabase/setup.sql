@@ -304,6 +304,176 @@ on conflict do nothing;
 
 
 -- ============================================================
+--  Name search: guests can find their invite by full name.
+--  The name is compared after normalizing case, accents, punctuation and spaces,
+--  against full_name and any alternate_names you add (nicknames, maiden names,
+--  spelling variants). Only an exact match to ONE guest is returned.
+--  Lookups that find nothing are counted per visitor: after 10 in 10 minutes,
+--  both name and code lookups are refused for a while (error 'rate_limited').
+-- ============================================================
+
+create extension if not exists unaccent with schema extensions;
+
+alter table public.guests
+  add column if not exists alternate_names text[] not null default '{}';
+
+-- Helpers live in a schema the website can't reach
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists private.lookup_misses (
+  id          bigint generated always as identity primary key,
+  client      text not null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists lookup_misses_client_idx
+  on private.lookup_misses (client, created_at);
+alter table private.lookup_misses enable row level security;
+revoke all on private.lookup_misses from public, anon, authenticated;
+
+-- 'José García-Lopez' -> 'jose garcia lopez'; "O'Brien" -> 'obrien'
+create or replace function private.normalize_name(p text)
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select btrim(regexp_replace(regexp_replace(
+           lower(extensions.unaccent('extensions.unaccent'::regdictionary, coalesce(p, ''))),
+           '[^a-z0-9 -]', '', 'g'),
+         '[\s-]+', ' ', 'g'))
+$$;
+
+-- Who is asking: the first address in x-forwarded-for, as passed on by the Supabase API
+create or replace function private.client_id()
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce(
+    nullif(btrim(split_part(
+      (nullif(current_setting('request.headers', true), '')::jsonb)->>'x-forwarded-for', ',', 1)), ''),
+    'unknown')
+$$;
+
+create or replace function private.check_rate()
+returns void
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (select count(*) from private.lookup_misses
+      where client = private.client_id()
+        and created_at > now() - interval '10 minutes') >= 10 then
+    raise exception 'rate_limited';
+  end if;
+end;
+$$;
+
+create or replace function private.note_miss()
+returns void
+language plpgsql
+set search_path = ''
+as $$
+begin
+  insert into private.lookup_misses (client) values (private.client_id());
+  delete from private.lookup_misses where created_at < now() - interval '1 day';
+end;
+$$;
+
+revoke all on all functions in schema private from public, anon, authenticated;
+
+-- Find an invite by full name. Returns {"name": ..., "code": ...} for exactly one
+-- matching guest; null for no match, several matches, or fewer than two words.
+create or replace function public.find_invite_by_name(p_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_norm  text := private.normalize_name(p_name);
+  v_ids   bigint[];
+  g       public.guests;
+begin
+  perform private.check_rate();
+
+  if v_norm = '' or array_length(string_to_array(v_norm, ' '), 1) < 2 then
+    perform private.note_miss();
+    return null;
+  end if;
+
+  select array_agg(distinct x.id) into v_ids
+  from public.guests x
+  where private.normalize_name(x.full_name) = v_norm
+     or exists (select 1 from unnest(x.alternate_names) a
+                where private.normalize_name(a) = v_norm);
+
+  if coalesce(array_length(v_ids, 1), 0) <> 1 then
+    perform private.note_miss();
+    return null;
+  end if;
+
+  select * into g from public.guests where id = v_ids[1];
+  return jsonb_build_object('name', g.full_name, 'code', g.invite_code);
+end;
+$$;
+
+-- get_invite, now rate limited: a code that isn't found counts as a miss
+create or replace function public.get_invite(p_code text)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  g public.guests;
+begin
+  perform private.check_rate();
+
+  select * into g from public.guests where invite_code = upper(trim(p_code));
+  if not found then
+    perform private.note_miss();
+    return null;
+  end if;
+
+  return jsonb_build_object(
+    'name', g.full_name,
+    'plus_one_allowed', g.plus_one_allowed,
+    'events', coalesce((
+      select jsonb_agg(
+               jsonb_build_object(
+                 'id', e.id,
+                 'name', e.name,
+                 'date', e.event_date,
+                 'attending', r.attending,
+                 'bringing_plus_one', r.bringing_plus_one,
+                 'plus_one_name', r.plus_one_name
+               ) order by e.sort_order, e.event_date)
+      from public.invitations i
+      join public.events e on e.id = i.event_id
+      left join lateral (
+        select x.attending, x.bringing_plus_one, x.plus_one_name
+        from public.rsvps x
+        where x.guest_id = g.id and x.event_id = e.id
+        order by x.created_at desc, x.id desc
+        limit 1
+      ) r on true
+      where i.guest_id = g.id
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+
+revoke execute on function public.find_invite_by_name(text) from public;
+grant  execute on function public.find_invite_by_name(text) to anon, authenticated;
+revoke execute on function public.get_invite(text)          from public;
+grant  execute on function public.get_invite(text)          to anon, authenticated;
+
+
+-- ============================================================
 --  OPTIONAL: read-only login for Superset (or Metabase)
 --  1. Replace CHANGE-ME with a strong password, select the lines below, and run them.
 --  2. In Superset, add a PostgreSQL database using the "Session pooler" connection
