@@ -30,22 +30,41 @@
     <p class="sub">October 13, 2027, in San Juan, Puerto Rico</p>
   </header>
 
-  <!-- RSVP: guests enter the code from their invitation, then answer each event.
+  <!-- RSVP: guests find their invitation by full name (or the code on it), then answer each event.
        Answers are saved to Supabase by rsvp.js (project URL and key are at its top).
-       Invite links can skip the code box: rsvp.html?code=ABC123 -->
+       Invite links can skip the lookup: rsvp.html?code=ABC123 -->
   <main class="page">
 
-    <!-- Step 1: invite code -->
-    <form id="lookup" class="rsvp" autocomplete="off">
+    <!-- Step 1: find the invitation by name, or by code -->
+    <form id="lookup" class="rsvp" novalidate>
       <h2>Will you join us?</h2>
-      <p class="intro">Enter the code from your invitation to RSVP for each event of the celebration.</p>
-      <label class="field-label" for="code">Invitation code</label>
-      <div class="code-row">
-        <input id="code" name="code" type="text" maxlength="12" required
-               autocapitalize="characters" spellcheck="false" placeholder="e.g. A1B2C3" />
-        <button class="btn" type="submit">Find my invite</button>
+      <p class="intro">Enter your full name, as it is on your invitation, to RSVP for each event of the celebration.</p>
+      <label class="field-label" for="name">Your full name</label>
+      <div class="name-row">
+        <input id="name" name="name" type="text" maxlength="120" autocomplete="name"
+               spellcheck="false" placeholder="First and last name" />
+        <button class="btn" type="submit" data-find="name">Find me</button>
+      </div>
+      <p class="actions"><button class="link-btn" type="button" id="show-code">Have a code? Enter it instead</button></p>
+      <div id="code-row" class="code-section" hidden>
+        <label class="field-label" for="code">Invitation code</label>
+        <div class="code-row">
+          <input id="code" name="code" type="text" maxlength="12" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" placeholder="e.g. A1B2C3" />
+          <button class="btn" type="submit" data-find="code">Find my invite</button>
+        </div>
       </div>
     </form>
+
+    <!-- Step 1b: confirm the name match -->
+    <div id="confirm" class="rsvp" hidden>
+      <h2>Is this you?</h2>
+      <p class="confirm-name" id="confirm-name"></p>
+      <div class="confirm-actions">
+        <button class="btn" type="button" data-action="confirm-yes">Yes, that's me</button>
+        <button class="link-btn" type="button" data-action="confirm-no">No, search again</button>
+      </div>
+    </div>
 
     <!-- Step 2: one block per event (filled in by rsvp.js) -->
     <form id="answers" class="rsvp" hidden novalidate>
@@ -53,7 +72,7 @@
       <p class="intro">Let us know for each event. You can come back and change your answers any time.</p>
       <div id="event-list"></div>
       <div class="actions"><button class="btn" type="submit">Send my RSVP</button></div>
-      <p class="actions"><button class="link-btn" type="button" data-action="restart">Not you? Use a different code</button></p>
+      <p class="actions"><button class="link-btn" type="button" data-action="restart">Not you? Search again</button></p>
     </form>
 
     <!-- Step 3: thank you -->

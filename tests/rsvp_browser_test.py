@@ -1,0 +1,195 @@
+"""Browser checks for rsvp.html, run against the live Supabase project.
+
+Before each run: run tests/sql/reset_test_guests.sql (Supabase SQL Editor or MCP execute_sql),
+then serve the repo:  python -m http.server 8000 --bind 127.0.0.1
+Run (in a venv with playwright installed, using the installed Chrome):
+    python tests/rsvp_browser_test.py http://127.0.0.1:8000 <screenshot dir>
+Passes when it prints N/N passed and exits 0. The rate-limit check runs last on purpose:
+it uses up this machine's lookups until the reset script runs again.
+"""
+import sys
+from playwright.sync_api import sync_playwright
+
+BASE, SHOTS = sys.argv[1], sys.argv[2]
+NOT_FOUND = "We couldn't find that name. Try the name on your invitation, or use your code."
+RATE_LIMITED = "Too many tries. Please wait a few minutes or use the code on your invitation."
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append(bool(ok))
+    print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail else ""))
+
+
+def wait_status(page, text, timeout=15000):
+    """Wait until #status contains text; returns the status text (or what it was at timeout)."""
+    try:
+        page.wait_for_function("t => document.getElementById('status').textContent.includes(t)",
+                               arg=text, timeout=timeout)
+    except Exception:
+        pass
+    return page.text_content("#status")
+
+
+def open_invite(page, code="TEST01"):
+    page.goto(f"{BASE}/rsvp.html?code={code}")
+    page.wait_for_selector("#answers:not([hidden]) .rsvp-event", timeout=15000)
+    return page.locator(".rsvp-event")
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(channel="chrome", headless=True)
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    # ---- Lookup ------------------------------------------------------------
+    page.goto(f"{BASE}/rsvp.html")
+    page.wait_for_load_state("networkidle")
+    check("rsvp.js loads with no script errors", not errors, "; ".join(errors))
+
+    hidden_before = not page.is_visible("#code")
+    page.click("#show-code")
+    check("code row hidden until 'Have a code?'", hidden_before and page.is_visible("#code"))
+
+    page.fill("#code", "ZZZZZZ")
+    page.click("#code-row button[type=submit]")
+    status = wait_status(page, "couldn't find")
+    check("wrong code shows 'We couldn't find that code…'", "couldn't find that code" in status, status)
+
+    page.goto(f"{BASE}/rsvp.html")
+    page.fill("#name", "  test   GUEST ")
+    page.click("#lookup button[type=submit]")
+    try:
+        page.wait_for_selector("#confirm:not([hidden])", timeout=15000)
+    except Exception:
+        pass
+    confirm_name = page.text_content("#confirm-name") if page.locator("#confirm-name").count() else None
+    check("name lookup shows 'Is this you?' with matched name", confirm_name == "Test Guest", str(confirm_name))
+
+    if page.locator("[data-action=confirm-no]").count():
+        page.click("[data-action=confirm-no]")
+    check("confirm no returns to an empty name box",
+          page.locator("#name").count() and page.is_visible("#name") and page.input_value("#name") == "")
+
+    cards = page.locator(".rsvp-event")
+    if page.locator("#name").count():
+        page.fill("#name", "Test Guest")
+        page.click("#lookup button[type=submit]")
+        try:
+            page.wait_for_selector("#confirm:not([hidden])", timeout=15000)
+            page.click("[data-action=confirm-yes]")
+            page.wait_for_selector("#answers:not([hidden]) .rsvp-event", timeout=15000)
+        except Exception:
+            pass
+    check("confirm yes opens the four event cards", cards.count() == 4, str(cards.count()))
+
+    page.goto(f"{BASE}/rsvp.html")
+    if page.locator("#name").count():
+        page.fill("#name", "Nobody Known Here")
+        page.click("#lookup button[type=submit]")
+    status = wait_status(page, "couldn't find")
+    check("unknown name shows not-found copy", status == NOT_FOUND, status)
+
+    page.goto(f"{BASE}/rsvp.html")
+    if page.locator("#name").count():
+        page.fill("#name", "test")
+        page.click("#lookup button[type=submit]")
+    status = wait_status(page, "couldn't find")
+    check("one-word name shows not-found copy", status == NOT_FOUND, status)
+
+    # ---- Answers (ported checks) --------------------------------------------
+    cards = open_invite(page)
+    hello = page.text_content("#hello")
+    check("'Hello, Test' appears", hello == "Hello, Test", hello)
+    check("four event cards", cards.count() == 4, str(cards.count()))
+    names = [cards.nth(i).locator(".ev-name").text_content() for i in range(cards.count())]
+    dates = [cards.nth(i).locator(".ev-date").text_content() for i in range(cards.count())]
+    check("events in site order with site dates",
+          names == ["Welcome Party", "Wedding Day", "Beach Day", "Friday Event"]
+          and dates[1] == "Wednesday, Oct 13" and dates[2] == "Thursday, Oct 14", f"{names} {dates}")
+
+    page.evaluate("document.querySelectorAll('.rsvp-event input[type=radio]').forEach(r => r.checked = false)")
+    page.click("#answers button[type=submit]")
+    status = page.text_content("#status")
+    flagged = page.locator(".rsvp-event.needs-answer").count()
+    check("send with events unanswered shows red message", "Please answer every event" in status
+          and "error" in page.get_attribute("#status", "class"), status)
+    check("unanswered cards are outlined", flagged == 4, str(flagged))
+    page.screenshot(path=f"{SHOTS}/rsvp-unanswered.png", full_page=True)
+
+    first = cards.nth(0)
+    check("plus-one hidden before answering", not first.locator(".plus-one").is_visible())
+    first.locator("input[value=yes]").check()
+    check("accepting shows plus-one checkbox", first.locator(".plus-one input[type=checkbox]").is_visible())
+    first.locator(".plus-one input[type=checkbox]").check()
+    for i in range(1, 4):
+        cards.nth(i).locator("input[value=no]").check()
+    page.click("#answers button[type=submit]")
+    check("plus one with no name blocks sending",
+          page.is_visible("#answers") and first.evaluate("e => e.classList.contains('needs-answer')"))
+
+    first.locator(".plus-one input[type=text]").fill("Sam Test")
+    cards.nth(1).locator("input[value=yes]").check()
+    page.click("#answers button[type=submit]")
+    try:
+        page.wait_for_selector("#done:not([hidden])", timeout=15000)
+    except Exception:
+        pass
+    summary = page.locator("#summary li").all_text_contents()
+    check("Thank you summary shows", page.is_visible("#done") and len(summary) >= 4, str(summary))
+    check("summary includes plus one", any("Sam Test" in s for s in summary), str(summary))
+    page.screenshot(path=f"{SHOTS}/rsvp-done.png", full_page=True)
+    if page.is_visible("[data-action=edit]"):
+        page.click("[data-action=edit]")
+    restored = (cards.nth(0).locator("input[value=yes]").is_checked()
+                and cards.nth(0).locator(".plus-one input[type=text]").input_value() == "Sam Test"
+                and cards.nth(1).locator("input[value=yes]").is_checked()
+                and cards.nth(2).locator("input[value=no]").is_checked())
+    check("'Change my answers' brings the answers back", restored)
+
+    c = open_invite(page)
+    check("answers persist after reload",
+          c.nth(0).locator("input[value=yes]").is_checked()
+          and c.nth(0).locator(".plus-one input[type=text]").input_value() == "Sam Test")
+
+    # ---- Phone width ---------------------------------------------------------
+    m = browser.new_page(viewport={"width": 390, "height": 844})
+    m.on("pageerror", lambda e: errors.append(str(e)))
+    m.goto(f"{BASE}/rsvp.html")
+    m.wait_for_load_state("networkidle")
+    overflow = m.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    widths = m.evaluate("""() => {
+        const row = document.querySelector('.name-row'), btn = row && row.querySelector('.btn');
+        return row && btn ? [btn.getBoundingClientRect().width, row.getBoundingClientRect().width] : [0, 1];
+    }""")
+    check("390px: name row has no overflow and Find me is full width",
+          overflow <= 0 and abs(widths[0] - widths[1]) < 1, f"overflow {overflow}, {widths}")
+    m.screenshot(path=f"{SHOTS}/rsvp-390-lookup.png", full_page=True)
+    m.click("#show-code")
+    btn_w = m.evaluate("document.querySelector('.code-row .btn').getBoundingClientRect().width")
+    row_w = m.evaluate("document.querySelector('.code-row').getBoundingClientRect().width")
+    overflow = m.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    check("390px: no horizontal overflow (lookup)", overflow <= 0, str(overflow))
+    check("390px: code button full width", abs(btn_w - row_w) < 1, f"{btn_w} vs {row_w}")
+    m.goto(f"{BASE}/rsvp.html?code=TEST01")
+    m.wait_for_selector("#answers:not([hidden]) .rsvp-event", timeout=15000)
+    overflow = m.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    check("390px: no horizontal overflow (answers)", overflow <= 0, str(overflow))
+    m.screenshot(path=f"{SHOTS}/rsvp-390-answers.png", full_page=True)
+
+    # ---- Rate limit (last: uses up this machine's lookups) --------------------
+    for i in range(10):
+        page.goto(f"{BASE}/rsvp.html?code=NOPE{i:02d}")
+        page.wait_for_function("document.getElementById('status').textContent.includes(\"couldn't find\")"
+                               " || document.getElementById('status').textContent.includes('Too many')",
+                               timeout=15000)
+    page.goto(f"{BASE}/rsvp.html?code=TEST01")
+    status = wait_status(page, "Too many")
+    check("rate-limited code shows wait message", status == RATE_LIMITED, status)
+
+    check("no script errors during the run", not errors, "; ".join(errors))
+    browser.close()
+
+print(f"\n{sum(results)}/{len(results)} passed")
+sys.exit(0 if all(results) else 1)

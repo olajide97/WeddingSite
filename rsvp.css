@@ -19,9 +19,17 @@
 .field-label{display:block;font-family:"Jost",var(--sans);font-size:.9rem;font-weight:500;
   color:var(--tomato);margin-bottom:8px}
 
-/* Invite code row */
-.code-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* Name row and invite code row: box and button side by side, stacked on phones */
+.name-row,.code-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.name-row input[type=text]{flex:1 1 220px}
 .code-row input[type=text]{flex:1 1 220px;text-transform:uppercase;letter-spacing:4px;font-weight:500}
+#lookup .actions .link-btn{margin-top:14px}
+.code-section{margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* "Is this you?" */
+.confirm-name{font-family:var(--serif);font-size:2rem;font-weight:600;color:var(--ink);margin:4px 0 22px}
+.confirm-actions{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
+.confirm-actions .link-btn{margin-top:0}
 .code-row input::placeholder{letter-spacing:1px;text-transform:none;font-weight:400}
 
 /* Buttons */
@@ -72,6 +80,6 @@
 
 @media (max-width:600px){
   .rsvp-event{padding:16px}
-  .code-row .btn{width:100%}
+  .name-row .btn,.code-row .btn,.confirm-actions .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.choice label{transition:none}}
