@@ -344,17 +344,23 @@ as $$
          '[\s-]+', ' ', 'g'))
 $$;
 
--- Who is asking: the first address in x-forwarded-for, as passed on by the Supabase API
+-- Who is asking. cf-connecting-ip is set by Supabase's edge and can't be forged by
+-- the caller (Cloudflare rejects a request that sends its own). The first entry of
+-- x-forwarded-for CAN be forged, so the fallback is its last entry, the one the
+-- platform added. 'unknown' only if neither header is there.
 create or replace function private.client_id()
 returns text
 language sql
 stable
 set search_path = ''
 as $$
+  with h as (select nullif(current_setting('request.headers', true), '')::jsonb as j)
   select coalesce(
-    nullif(btrim(split_part(
-      (nullif(current_setting('request.headers', true), '')::jsonb)->>'x-forwarded-for', ',', 1)), ''),
+    nullif(btrim(h.j->>'cf-connecting-ip'), ''),
+    nullif(btrim((string_to_array(h.j->>'x-forwarded-for', ','))[
+      cardinality(string_to_array(h.j->>'x-forwarded-for', ','))]), ''),
     'unknown')
+  from h
 $$;
 
 create or replace function private.check_rate()
@@ -566,7 +572,9 @@ $$;
 -- submit_rsvp now saves the event answers and the guest details together.
 -- p_details keys: phone, email, arrival_date, departure_date, shirt_size,
 -- plus_one_shirt_size, fun_question, fun_answer (empty strings count as blank).
--- Returns how many rows were added across rsvps and guest_details.
+-- Returns how many rows were added across rsvps and guest_details, or -1 for an
+-- unknown code. Unknown codes count toward the lookup limit, so this can't be used
+-- to guess codes; they return -1 instead of raising so the miss row is kept.
 drop function if exists public.submit_rsvp(text, jsonb);
 
 create or replace function public.submit_rsvp(p_code text, p_responses jsonb, p_details jsonb)
@@ -595,13 +603,16 @@ declare
   v_coming     boolean;
   v_bringing   boolean;
 begin
+  perform private.check_rate();
+
   -- "for update" locks this guest's row until the function finishes, so a
   -- double-click can't save the same answers twice
   select * into g from public.guests
   where invite_code = upper(trim(p_code))
   for update;
   if not found then
-    raise exception 'Invite code not found';
+    perform private.note_miss();
+    return -1;
   end if;
 
   if v_phone is null and v_email is null then

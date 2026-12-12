@@ -2,7 +2,7 @@
 // Talks to Supabase through database functions (see supabase/setup.sql):
 //   find_invite_by_name(name)     -> { code, name } for exactly one matching guest, else null
 //   get_invite(code)              -> guest name, plus-one rule, invited events + current answers
-//   submit_rsvp(code, responses, details) -> saves the answers and the guest's details
+//   submit_rsvp(code, responses, details) -> saves the answers and the guest's details (-1: unknown code)
 // Lookups that miss too often are refused for a while with the error 'rate_limited'.
 
 // Pinned version: update deliberately, after testing the form.
@@ -344,10 +344,14 @@ async function submit() {
 
   busy(answersForm, true);
   setStatus('Sending your RSVP…');
-  const { error } = await db.rpc('submit_rsvp', { p_code: code, p_responses: responses, p_details: details });
+  const { data, error } = await db.rpc('submit_rsvp', { p_code: code, p_responses: responses, p_details: details });
   busy(answersForm, false);
 
-  if (error) {
+  if (isRateLimited(error)) {
+    setStatus(RATE_LIMITED, true);
+    return;
+  }
+  if (error || data === -1) {   // -1: the code is no longer on the guest list
     setStatus(SERVER_COPY[error.message] || 'Your RSVP did not go through. Please try again.', true);
     console.error(error);
     return;
