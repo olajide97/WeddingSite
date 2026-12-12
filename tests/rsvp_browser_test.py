@@ -194,8 +194,17 @@ with sync_playwright() as p:
           c.nth(0).locator("input[value=yes]").is_checked()
           and c.nth(0).locator(".plus-one input[type=text]").input_value() == "Sam Test")
     check("details prefill on return",
-          page.locator("#email").count() and page.input_value("#email") == "a@b.co"
-          and page.input_value("#shirt-size") == "M" and page.input_value("#fun-answer") == "Golden")
+          page.input_value("#shirt-size") == "M" and page.input_value("#fun-answer") == "Golden")
+    ph = page.get_attribute("#email", "placeholder") or ""
+    check("returning guest's email is masked, not filled in",
+          page.input_value("#email") == "" and "a•••@b.co" in ph
+          and "a@b.co" not in (page.content()), ph)
+    page.click("#answers button[type=submit]")
+    try:
+        page.wait_for_selector("#done:not([hidden])", timeout=15000)
+    except Exception:
+        pass
+    check("returning guest can send with contact boxes blank", page.is_visible("#done"), page.text_content("#status"))
 
     # Review Focus 3 and 4: TEST02 has no plus-one option and an answer saved under an old wording
     c = open_invite(page, "TEST02")
@@ -204,8 +213,10 @@ with sync_playwright() as p:
           page.locator("#plus-shirt-wrap").count() == 1 and not page.is_visible("#plus-shirt-wrap")
           and page.is_visible("#shirt-size"))
     check("old-wording song answer is not prefilled",
-          page.locator("#fun-answer").count() == 1 and page.input_value("#fun-answer") == ""
-          and page.input_value("#email") == "second@example.com")
+          page.locator("#fun-answer").count() == 1 and page.input_value("#fun-answer") == "")
+    ph = page.get_attribute("#email", "placeholder") or ""
+    check("TEST02 email shows only a hint", page.input_value("#email") == ""
+          and "s•••@example.com" in ph, ph)
 
     # ---- Phone width ---------------------------------------------------------
     m = browser.new_page(viewport={"width": 390, "height": 844})

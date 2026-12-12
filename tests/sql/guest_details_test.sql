@@ -31,6 +31,11 @@ begin
     where g.invite_code in ('ZZT010', 'ZZT011');
 
   -- Saved; an unchanged re-send adds nothing; a change adds a row
+  -- Contact required (nothing saved yet; once saved, blank keeps it: contact_masking_test.sql)
+  msg := null; begin perform public.submit_rsvp('ZZT010', r_yes_plus, '{}');
+  exception when others then msg := sqlerrm; end;
+  assert msg like '%Phone or email required%', 'contact required, got ' || coalesce(msg, 'no error');
+
   perform public.submit_rsvp('ZZT010', r_yes_plus, jsonb_build_object(
     'email', 'a@b.co', 'shirt_size', 'M', 'plus_one_shirt_size', 'L', 'fun_question', q, 'fun_answer', 'Golden'));
   assert (select count(*) from public.guest_details where guest_id = t10) = 1, 'first send saves details';
@@ -44,9 +49,6 @@ begin
   assert (public.get_invite('ZZT010')->'details'->>'fun_answer') = 'Golden', 'get_invite returns the song';
 
   -- Rejected sends
-  msg := null; begin perform public.submit_rsvp('ZZT010', r_yes_plus, '{}');
-  exception when others then msg := sqlerrm; end;
-  assert msg like '%Phone or email required%', 'contact required, got ' || coalesce(msg, 'no error');
 
   msg := null; begin perform public.submit_rsvp('ZZT010', r_yes_plus, '{"email":"nope"}');
   exception when others then msg := sqlerrm; end;

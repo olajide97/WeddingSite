@@ -508,7 +508,10 @@ alter table public.guest_details enable row level security;
 revoke all on public.guest_details from anon, authenticated;
 revoke all on sequence public.guest_details_id_seq from anon, authenticated;
 
--- get_invite: also returns the guest's current details ('details', or null)
+-- get_invite: also returns the guest's current details ('details', or null).
+-- Phone and email are never returned in full, since anyone who knows a guest's name
+-- can open their invite: only hints ('•••• 1234', 'j•••@example.com'). A blank phone or
+-- email box on send keeps the saved value (see submit_rsvp).
 create or replace function public.get_invite(p_code text)
 returns jsonb
 language plpgsql
@@ -553,8 +556,10 @@ begin
     ), '[]'::jsonb),
     'details', (
       select jsonb_build_object(
-               'phone', d.phone,
-               'email', d.email,
+               'phone_hint', case when d.phone is not null
+                                  then '•••• ' || right(regexp_replace(d.phone, '\D', '', 'g'), 4) end,
+               'email_hint', case when d.email is not null
+                                  then left(d.email, 1) || '•••' || substr(d.email, position('@' in d.email)) end,
                'arrival_date', d.arrival_date,
                'departure_date', d.departure_date,
                'shirt_size', d.shirt_size,
@@ -572,6 +577,7 @@ $$;
 -- submit_rsvp now saves the event answers and the guest details together.
 -- p_details keys: phone, email, arrival_date, departure_date, shirt_size,
 -- plus_one_shirt_size, fun_question, fun_answer (empty strings count as blank).
+-- A blank phone or email keeps the saved one (the page only ever sees hints of them).
 -- Returns how many rows were added across rsvps and guest_details, or -1 for an
 -- unknown code. Unknown codes count toward the lookup limit, so this can't be used
 -- to guess codes; they return -1 instead of raising so the miss row is kept.
@@ -602,6 +608,8 @@ declare
   v_answer     text := left(nullif(btrim(dt->>'fun_answer'), ''), 200);
   v_coming     boolean;
   v_bringing   boolean;
+  v_old_phone  text;
+  v_old_email  text;
 begin
   perform private.check_rate();
 
@@ -615,14 +623,22 @@ begin
     return -1;
   end if;
 
-  if v_phone is null and v_email is null then
-    raise exception 'Phone or email required';
-  end if;
+  -- Check what was typed, then fill blanks from the saved details
   if v_email is not null and position('@' in v_email) = 0 then
     raise exception 'Invalid email';
   end if;
   if v_phone is not null and char_length(regexp_replace(v_phone, '\D', '', 'g')) < 7 then
     raise exception 'Invalid phone';
+  end if;
+  select d.phone, d.email into v_old_phone, v_old_email
+  from public.guest_details d
+  where d.guest_id = g.id
+  order by d.created_at desc, d.id desc
+  limit 1;
+  v_phone := coalesce(v_phone, v_old_phone);
+  v_email := coalesce(v_email, v_old_email);
+  if v_phone is null and v_email is null then
+    raise exception 'Phone or email required';
   end if;
 
   if p_responses is null or jsonb_typeof(p_responses) <> 'array' then

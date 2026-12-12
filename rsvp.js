@@ -240,10 +240,28 @@ function renderEvents() {
 
 // ---- About you: contact, trip, shirts, song ---------------------------------
 
+// Saved phone and email never come back from the database in full (anyone who knows
+// a guest's name can open their invite), only as hints. A box left blank keeps the
+// saved value; typing replaces it.
+function maskPhone(phone) {
+  return '•••• ' + phone.replace(/\D/g, '').slice(-4);
+}
+function maskEmail(email) {
+  return email.slice(0, 1) + '•••' + email.slice(email.indexOf('@'));
+}
+function hasSavedContact() {
+  return Boolean(invite?.details?.phone_hint || invite?.details?.email_hint);
+}
+
 function fillDetails(d) {
   d ??= {};
-  $('phone').value = d.phone || '';
-  $('email').value = d.email || '';
+  for (const [id, hint] of [['phone', d.phone_hint], ['email', d.email_hint]]) {
+    $(id).value = '';
+    $(id).placeholder = hint ? `Saved: ${hint}` : '';
+  }
+  $('contact-hint').textContent = d.phone_hint || d.email_hint
+    ? "We have these saved. Leave a box blank to keep it, or type a new one."
+    : 'A phone number or an email, so we can send you updates.';
   $('arrive').value = d.arrival_date || '';
   $('leave').value = d.departure_date || '';
   $('shirt-size').value = d.shirt_size || '';
@@ -273,7 +291,7 @@ function collectDetails() {
   const leave = $('leave');
   const fail = (problem, field) => ({ details: null, problem, field });
 
-  if (!phone && !email) return fail(NO_CONTACT, $('phone'));
+  if (!phone && !email && !hasSavedContact()) return fail(NO_CONTACT, $('phone'));
   if (email && !email.includes('@')) return fail(BAD_EMAIL, $('email'));
   if (phone && phone.replace(/\D/g, '').length < 7) return fail(BAD_PHONE, $('phone'));
   for (const box of [arrive, leave]) {
@@ -356,7 +374,15 @@ async function submit() {
     console.error(error);
     return;
   }
-  invite.details = details;
+  // keep the on-page copy masked too, so "Change my answers" shows hints, not values
+  const saved = invite.details || {};
+  invite.details = {
+    ...details,
+    phone: undefined,
+    email: undefined,
+    phone_hint: details.phone ? maskPhone(details.phone) : saved.phone_hint || null,
+    email_hint: details.email ? maskEmail(details.email) : saved.email_hint || null,
+  };
 
   // keep the on-page copy in sync so "Change my answers" starts from what was sent
   for (const r of responses) {

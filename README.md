@@ -138,7 +138,10 @@ overwritten), so the newest row per guest and event is the current answer and th
 older rows show day-by-day history. Guest details (phone, email, trip dates, shirt
 sizes, song) work the same way in `guest_details`: a send that changes anything adds
 a row, so the newest row is current and earlier ones are kept. Phone or email is
-required on every send. The website's key can't read any table; it can only call
+required on every send, but for a returning guest a blank box keeps what's saved.
+Because anyone who knows a guest's name can open their form, the page never gets a
+saved phone or email back in full, only a hint (`•••• 1234`, `j•••@example.com`); the
+full values are in `guest_details` and `current_guest_details`. The website's key can't read any table; it can only call
 `find_invite_by_name`, `get_invite` and `submit_rsvp`.
 
 **Changing the fun question:** edit `FUN_QUESTION` at the top of `rsvp.js`. Each
