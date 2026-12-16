@@ -105,7 +105,7 @@ a plus one per event if allowed, and fill in how to reach them, their trip dates
 shirt sizes and the fun question.
 
 **Name search:** the name must match one guest exactly, ignoring case, accents,
-punctuation and extra spaces (hyphens count as spaces), with at least two words
+punctuation and extra spaces (hyphens, tabs and non-breaking spaces count as spaces), with at least two words
 (the database refuses a one-word `full_name`, since nobody could find it). No
 partial matches, and if two guests share a name neither is shown, so check the
 `duplicate_guest_names` view before launch (see Setup). For nicknames or maiden names, add them to the guest's
