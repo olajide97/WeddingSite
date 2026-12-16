@@ -1,0 +1,98 @@
+/* ============================================================
+   RSVP form styles: used only by rsvp.html (loaded after styles.css).
+   Colors and fonts come from the variables at the top of styles.css;
+   small text uses Jost and reading text Cormorant, like the other inner pages.
+   ============================================================ */
+/* styles.css centers .rsvp for the old placeholder; the form reads left-aligned */
+.rsvp{max-width:640px;margin:0 auto;text-align:left;scroll-margin-top:24px}
+.rsvp p{max-width:none;margin-left:0;margin-right:0}
+.rsvp-event{scroll-margin-top:24px}
+.rsvp[hidden],.rsvp [hidden]{display:none !important}
+.rsvp h2{margin-bottom:.3em}
+.rsvp .intro{color:var(--muted);margin-bottom:28px}
+.rsvp .actions{text-align:center;margin-top:0}
+
+/* Text inputs, and the details section's phone, email, date and size boxes */
+.rsvp input[type=text],.rsvp input[type=tel],.rsvp input[type=email],.rsvp input[type=date],.rsvp select{
+  width:100%;min-width:0;padding:13px 16px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;font-family:"Jost",var(--sans);font-size:1rem;font-weight:400;color:var(--ink)}
+.rsvp input[type=date]{min-height:50px}
+.rsvp select{cursor:pointer}
+.rsvp input:focus,.rsvp select:focus{outline:2px solid var(--orange);outline-offset:1px}
+.field-label{display:block;font-family:"Jost",var(--sans);font-size:.9rem;font-weight:500;
+  color:var(--tomato);margin-bottom:8px}
+
+/* Name row: box and button side by side, stacked on phones */
+.name-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.name-row input[type=text]{flex:1 1 220px}
+
+/* "Is this you?" */
+.confirm-name{font-family:var(--serif);font-size:2rem;font-weight:600;color:var(--ink);margin:4px 0 22px}
+.confirm-actions{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap}
+.confirm-actions .link-btn{margin-top:0}
+
+/* Buttons */
+.rsvp .btn{border:0;cursor:pointer;margin-top:0}
+.rsvp .btn:disabled,.link-btn:disabled{opacity:.6;cursor:wait}
+#answers .actions .btn{margin-top:14px}
+.link-btn{background:none;border:0;color:var(--tomato);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  font-family:"Jost",var(--sans);font-size:.9rem;margin-top:18px}
+.link-btn:hover{color:var(--orange)}
+.rsvp button:focus-visible{outline:2px solid var(--tomato);outline-offset:3px}
+
+/* One card per event: same color order as the day tabs on the Details page */
+.rsvp-event{border:1px solid var(--line);border-left:5px solid var(--rose);border-radius:10px;
+  background:var(--card);padding:18px 22px;margin:0 0 14px;min-width:0}
+.rsvp-event:nth-child(4n+2){border-left-color:var(--orange)}
+.rsvp-event:nth-child(4n+3){border-left-color:var(--tomato)}
+.rsvp-event:nth-child(4n+4){border-left-color:var(--olive)}
+.rsvp-event legend{float:left;width:100%;padding:0;display:flex;align-items:baseline;
+  justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
+.rsvp-event legend + *{clear:both}
+.ev-name{font-family:var(--serif);font-size:1.45rem;font-weight:600;color:var(--ink)}
+.ev-date{font-family:"Jost",var(--sans);font-size:.85rem;font-weight:500;color:var(--tomato)}
+.rsvp-event.needs-answer{border-color:var(--tomato);box-shadow:0 0 0 2px rgba(196,43,52,.18)}
+
+/* Accept / decline choices */
+.choice{display:flex;gap:10px;flex-wrap:wrap;padding-top:12px}
+.choice label{flex:1 1 180px;display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;
+  font-family:"Jost",var(--sans);font-size:.95rem;transition:border-color .15s,background-color .15s}
+.choice label:hover{border-color:var(--orange)}
+.choice label:has(input:checked){border-color:var(--tomato);background:#FFF1D6;font-weight:500}
+.rsvp input[type=radio],.rsvp input[type=checkbox]{accent-color:var(--tomato);width:18px;height:18px;flex:none}
+
+/* Plus one */
+.plus-one{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.plus-one .check{display:flex;align-items:center;gap:10px;cursor:pointer;font-family:"Jost",var(--sans);font-size:.95rem}
+.plus-one input[type=text]{margin-top:10px}
+
+/* About you: one card under the events, blocks split by a dashed line */
+.rsvp-details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 22px;margin:22px 0 0}
+.details-block{padding:18px 0}
+.details-block + .details-block{border-top:1px dashed var(--line)}
+.details-block h3,.fun-label{display:block;font-family:var(--serif);font-size:1.45rem;font-weight:600;
+  color:var(--ink);line-height:1.25;margin:0 0 4px}
+.fun-label{margin-bottom:12px}
+.details-block .hint{color:var(--muted);font-size:1.05rem;margin:0 0 14px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two-col > div{min-width:0}
+
+/* Status line under the form */
+.rsvp-status{max-width:640px;margin:18px auto 0;text-align:center;color:var(--muted);min-height:1.7em}
+.rsvp-status.error{color:var(--tomato);font-weight:600}
+
+/* Thank-you summary */
+.rsvp-summary{list-style:none;margin:0 0 8px}
+.rsvp-summary li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+  padding:12px 0;border-bottom:1px solid var(--line)}
+.rsvp-summary li.about span:first-child{font-family:"Jost",var(--sans);font-size:.9rem;font-weight:500;color:var(--tomato)}
+.rsvp-summary li span:last-child{font-family:"Jost",var(--sans);font-size:.95rem;color:var(--muted);text-align:right}
+
+@media (max-width:600px){
+  .rsvp-event{padding:16px}
+  .rsvp-details{padding:4px 16px}
+  .two-col{grid-template-columns:1fr}
+  .name-row .btn,.confirm-actions .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.choice label{transition:none}}

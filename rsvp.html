@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RSVP — The Oloruntimilehins</title>
-  <meta name="description" content="RSVP for the Oloruntimilehins' wedding in San Juan, Puerto Rico, October 13, 2027." />
+  <meta name="description" content="RSVP to the Oloruntimilehins wedding in San Juan, Puerto Rico." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" href="fonts/Splatink.otf" as="font" type="font/otf" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="rsvp.css" />
 </head>
 <body class="inner">
 
@@ -29,15 +30,115 @@
     <p class="sub">October 13, 2027, in San Juan, Puerto Rico</p>
   </header>
 
+  <!-- RSVP: guests find their invitation by full name, then answer each event.
+       Answers are saved to Supabase by rsvp.js (project URL and key are at its top). -->
   <main class="page">
-    <section class="rsvp">
+
+    <!-- Step 1: find the invitation by name -->
+    <form id="lookup" class="rsvp" novalidate>
       <h2>Will you join us?</h2>
-      <p>Our RSVP form is on the way. We can't wait to celebrate with you in San Juan.</p>
-      <!-- When the RSVP form is ready, replace the line below with:
-             <a class="btn" href="YOUR-FORM-LINK">RSVP</a>
-           or embed the form here in its place. -->
-      <p><span class="btn soon">RSVP form coming soon</span></p>
-    </section>
+      <p class="intro">Enter your full name, as it is on your invitation, to RSVP for each event of the celebration.</p>
+      <label class="field-label" for="name">Your full name</label>
+      <div class="name-row">
+        <input id="name" name="name" type="text" maxlength="120" autocomplete="name"
+               spellcheck="false" placeholder="First and last name" />
+        <button class="btn" type="submit">Find me</button>
+      </div>
+    </form>
+
+    <!-- Step 1b: confirm the name match -->
+    <div id="confirm" class="rsvp" hidden>
+      <h2>Is this you?</h2>
+      <p class="confirm-name" id="confirm-name"></p>
+      <div class="confirm-actions">
+        <button class="btn" type="button" data-action="confirm-yes">Yes, that's me</button>
+        <button class="link-btn" type="button" data-action="confirm-no">No, search again</button>
+      </div>
+    </div>
+
+    <!-- Step 2: one block per event (filled in by rsvp.js) -->
+    <form id="answers" class="rsvp" hidden novalidate>
+      <h2 id="hello"></h2>
+      <p class="intro">Let us know for each event. You can come back and change your answers any time.</p>
+      <div id="event-list"></div>
+
+      <!-- About you: saved with every send, as a new row in guest_details (history kept) -->
+      <div class="rsvp-details">
+        <div class="details-block">
+          <h3>How can we reach you?</h3>
+          <p class="hint" id="contact-hint">A phone number or an email, so we can send you updates.</p>
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" />
+            </div>
+            <div>
+              <label class="field-label" for="email">Email</label>
+              <input id="email" name="email" type="email" maxlength="200" autocomplete="email" spellcheck="false" />
+            </div>
+          </div>
+        </div>
+
+        <div class="details-block">
+          <h3>Your trip</h3>
+          <p class="hint">When will you be in Puerto Rico? Leave these blank if you're not sure yet.</p>
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="arrive">Arriving</label>
+              <input id="arrive" name="arrive" type="date" min="2027-10-01" max="2027-10-31" />
+            </div>
+            <div>
+              <label class="field-label" for="leave">Leaving</label>
+              <input id="leave" name="leave" type="date" min="2027-10-01" max="2027-10-31" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Shown once any event is accepted -->
+        <div id="shirts" class="details-block" hidden>
+          <h3>Shirt sizes</h3>
+          <p class="hint">We may make matching shirts for the trip.</p>
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="shirt-size">Your size</label>
+              <select id="shirt-size" name="shirt-size">
+                <option value="">Choose a size</option>
+                <option>XS</option><option>S</option><option>M</option><option>L</option>
+                <option>XL</option><option>2XL</option><option>3XL</option>
+              </select>
+            </div>
+            <!-- Shown when a plus one is coming to an accepted event -->
+            <div id="plus-shirt-wrap" hidden>
+              <label class="field-label" for="plus-shirt-size">Your plus one's size</label>
+              <select id="plus-shirt-size" name="plus-shirt-size">
+                <option value="">Choose a size</option>
+                <option>XS</option><option>S</option><option>M</option><option>L</option>
+                <option>XL</option><option>2XL</option><option>3XL</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- The question's wording lives in FUN_QUESTION at the top of rsvp.js -->
+        <div class="details-block">
+          <label class="fun-label" id="fun-label" for="fun-answer"></label>
+          <input id="fun-answer" name="fun-answer" type="text" maxlength="200" placeholder="Song and artist" />
+        </div>
+      </div>
+
+      <div class="actions"><button class="btn" type="submit">Send my RSVP</button></div>
+      <p class="actions"><button class="link-btn" type="button" data-action="restart">Not you? Search again</button></p>
+    </form>
+
+    <!-- Step 3: thank you -->
+    <div id="done" class="rsvp" hidden>
+      <h2>Thank you!</h2>
+      <p class="intro" id="done-msg"></p>
+      <ul id="summary" class="rsvp-summary"></ul>
+      <p class="actions"><button class="link-btn" type="button" data-action="edit">Change my answers</button></p>
+    </div>
+
+    <p id="status" class="rsvp-status" role="status" aria-live="polite"></p>
   </main>
 
   <footer>
@@ -45,5 +146,6 @@
     <p>The Oloruntimilehins &middot; October 13, 2027 &middot; San Juan, Puerto Rico</p>
   </footer>
 
+  <script type="module" src="rsvp.js"></script>
 </body>
 </html>

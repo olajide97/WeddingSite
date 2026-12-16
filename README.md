@@ -24,9 +24,13 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. |
 | `travel.html` | **Travel** | Flights (SJU), getting around, where to stay. |
 | `faqs.html` | **FAQs** | Expandable Q&A. |
-| `rsvp.html` | **RSVP** | RSVP call-to-action (form link to be added). |
+| `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes and a song. Saves to Supabase. |
 | `story.html` | *(hidden)* | "Our Story" — built but **not linked in the nav yet**. |
 | `styles.css` | — | Shared styles for every page. |
+| `rsvp.css` | — | Styles for the RSVP form (loaded only by `rsvp.html`). |
+| `rsvp.js` | — | RSVP form logic; talks to Supabase. Project URL and publishable key at the top. |
+| `supabase/setup.sql` | — | Database setup for the RSVPs (tables, security, functions, views); safe to re-run. |
+| `tests/` | — | Checks for the RSVP database (`tests/sql/`) and the RSVP page (`rsvp_browser_test.py`). Not used by the site. |
 | `images/cover.jpg` | — | Home page cover photo (resized to 2400px wide, ~1.1 MB). |
 | `fonts/Splatink.otf` | — | Script font for the names on the home cover and the page names on the other pages. |
 
@@ -60,7 +64,7 @@ Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body 
     **Outfit inspiration** (put photos in `images/inspo/` and add `<img>`s inside that day's
     `<div class="inspo"></div>`; the "coming soon" line hides itself once a photo is in).
 - **Travel:** the facts as a two-column list (Fly into, Passports, Getting around, Where to stay).
-- **RSVP:** the dashed button is a placeholder; replace it with `<a class="btn" href="FORM-LINK">RSVP</a>`.
+- **RSVP:** the name-search form described in [RSVPs (Supabase)](#rsvps-supabase).
 
 ## Fonts
 
@@ -92,6 +96,94 @@ All colors are CSS variables at the top of `styles.css`; change them there.
 
 Body text uses a deep shade of Tomato Jam (`#4A1A1F`) so paragraphs stay readable.
 
+## RSVPs (Supabase)
+
+Guests type their full name and confirm "Is this you?". Name search is the only way
+in: the invite code is used behind the scenes and never typed or shown. Then they
+answer **each event separately** (Welcome Party, Wedding Day, Beach Day, Friday), add
+a plus one per event if allowed, and fill in how to reach them, their trip dates,
+shirt sizes and the fun question.
+
+**Name search:** the name must match one guest exactly, ignoring case, accents,
+punctuation and extra spaces (hyphens, tabs and non-breaking spaces count as spaces), with at least two words
+(the database refuses a one-word `full_name`, since nobody could find it). No
+partial matches, and if two guests share a name neither is shown, so check the
+`duplicate_guest_names` view before launch (see Setup). For nicknames or maiden names, add them to the guest's
+`alternate_names` (a list, e.g. `{"Bobby Smith","Robert Smith"}`); the page always
+shows the name in `full_name`.
+
+**Too many tries:** after 10 name lookups that find nothing in 10 minutes, the same visitor is asked to wait. Lookups that succeed never count.
+
+**Setup (once):**
+
+1. Create a Supabase project. Open **SQL Editor → New query**, paste
+   `supabase/setup.sql`, and run it. This makes the tables, the security rules,
+   the functions the site calls, the reporting views, the four events, and two
+   test guests, `TEST01` (Test Guest, plus one allowed) and `TEST02` (Second Tester).
+2. In Supabase, click **Connect** (or Project Settings → API Keys) and copy the
+   project URL and the **publishable** key (or legacy `anon` key) into the top of
+   `rsvp.js`. Never use the secret / `service_role` key on the site.
+3. Deploy, open `/rsvp.html`, search for *Test Guest*, and try it.
+4. After adding guests, check that `duplicate_guest_names` is empty.
+5. **Before launch, delete the test guests** (the browser tests' reset script also adds
+   `TEST03`, the couple *Pat & Sam Tester*):
+   `delete from public.guests where invite_code in ('TEST01', 'TEST02', 'TEST03');`
+
+**Adding guests:** add rows to `guests` in the Table Editor (leave `invite_code`
+blank to get a random 6-character code; tick `plus_one_allowed` for anyone who gets
+a plus one). Then re-run the "invite every guest to every event" insert at the
+bottom of the setup script. To leave someone off an event, delete their row in
+`invitations`.
+
+**Couples** share one invitation. Example: `full_name` *Cristi & Jerrel Light*,
+`alternate_names` `{"Cristi Light","Jerrel Light"}` so either name finds it,
+`partner_name` *Jerrel Light*, and `plus_one_allowed` ticked. The page says
+"Hello, Cristi & Jerrel" and has Jerrel ticked and filled in as the plus one
+("We're both coming"), so the couple is counted once. The database refuses a couple with
+`plus_one_allowed` unticked or the partner missing from `alternate_names`.
+
+**How answers are stored:** every change adds a new row to `rsvps` (nothing is
+overwritten), so the newest row per guest and event is the current answer and the
+older rows show day-by-day history. Guest details (phone, email, trip dates, shirt
+sizes, song) work the same way in `guest_details`: a send that changes anything adds
+a row, so the newest row is current and earlier ones are kept. Phone or email is
+required on every send, but for a returning guest a blank box keeps what's saved.
+Because anyone who knows a guest's name can open their form, the page never gets a
+saved phone or email back in full, only a hint (`•••• 1234`, `j•••@example.com`); the
+full values are in `guest_details` and `current_guest_details`. The website's key can't read any table; it can only call
+`find_invite_by_name`, `get_invite` and `submit_rsvp`.
+
+**Changing the fun question:** edit `FUN_QUESTION` at the top of `rsvp.js`. Each
+answer is saved with the question it answered, and a returning guest's old answer
+only shows in the box if the wording still matches.
+
+**Seeing who's coming** — views to open in the Table Editor, SQL Editor, or Superset:
+
+| View | Shows |
+|------|-------|
+| `event_headcount` | Per event: invited, attending, plus ones, total headcount, declined, no response |
+| `current_rsvps` | Every guest's current answer for each event, with plus-one names |
+| `daily_rsvp_activity` | Yes / no / plus-one responses per day per event (Central time) |
+| `current_guest_details` | Every guest's newest phone, email, trip dates, shirt sizes and song |
+| `island_by_day` | Per day in October 2027: guests and plus ones in Puerto Rico (only guests who gave both dates), with names |
+| `shirt_size_counts` | Shirts needed per size, guests and plus ones together |
+| `duplicate_guest_names` | Names that match more than one guest. Those guests can't find themselves; make each name unique until this is empty |
+
+**Superset (optional):** the bottom of `setup.sql` has a commented-out block that
+creates a read-only `superset_reader` login. Set a password, run it, then add a
+PostgreSQL database in Superset using Supabase's **Session pooler** connection
+string with that user.
+
+**Tests:**
+
+- Database: run each file in `tests/sql/` (whole file) in the SQL Editor. Each
+  returns `result = ok`; a failed check stops with its message and undoes itself.
+- Page: run `tests/sql/reset_test_guests.sql`, serve the folder with
+  `python -m http.server 8000 --bind 127.0.0.1`, then, with Playwright for Python
+  installed, `python tests/rsvp_browser_test.py http://127.0.0.1:8000 <screenshot folder>`.
+  It prints `N/N passed`. Its last check uses up this computer's lookups, so run the
+  reset script again before using the form.
+
 ## Showing the hidden "Our Story" page
 
 `story.html` is complete but intentionally kept out of the navigation. To make it
@@ -107,8 +199,9 @@ visible, uncomment the Our Story link in the nav of each page
 
 Items currently reading "To be announced / coming soon" can be edited directly in
 the relevant `.html` file — venues/times/dress code and each celebration day in
-`details.html`, travel specifics in `travel.html`, answers in `faqs.html`, and the
-RSVP form link in `rsvp.html` (replace `href="#"`).
+`details.html`, travel specifics in `travel.html`, and answers in `faqs.html`.
+Event names and dates on the RSVP form come from the `events` table in Supabase,
+so rename the Friday event there once it's set.
 
 ## Deploy
 
