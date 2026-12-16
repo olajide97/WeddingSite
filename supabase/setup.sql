@@ -807,9 +807,15 @@ order by array_position(array['XS','S','M','L','XL','2XL','3XL'], size);
 revoke all on public.current_guest_details, public.island_by_day, public.shirt_size_counts
   from anon, authenticated;
 
+-- Name search needs at least two words, so a one-word full_name could never be found.
+-- A normalized name has single spaces and no spaces at the ends: a space means two words.
+alter table public.guests drop constraint if exists guests_full_name_two_words;
+alter table public.guests add constraint guests_full_name_two_words
+  check (private.normalize_name(full_name) like '% %');
+
 -- Names (after normalizing, full or alternate) that belong to more than one guest.
 -- Those guests can't find themselves by name: change a full_name or alternate name
--- until this view is empty.
+-- until this view is empty. One-word names are left out: search never uses them.
 create or replace view public.duplicate_guest_names with (security_invoker = true) as
 with n as (
   select id, private.normalize_name(full_name) as name from public.guests
@@ -821,6 +827,7 @@ select n.name,
        array_agg(distinct g.full_name order by g.full_name) as guests
 from n
 join public.guests g on g.id = n.id
+where n.name like '% %'
 group by n.name
 having count(distinct n.id) > 1;
 

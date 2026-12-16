@@ -37,6 +37,26 @@ begin
   assert not exists (select 1 from public.duplicate_guest_names where name = 'dara obrien'),
          'unique names not listed';
 
+  -- One-word names can't be searched, so they are refused, and never listed as duplicates
+  insert into public.guests (full_name, invite_code, alternate_names) values
+    ('Bob Jones', 'ZZT008', '{"Bob"}'),
+    ('Bob Lee',   'ZZT009', '{"Bob"}'),
+    ('J. Smith-Jones', 'ZZT00A', '{}');                -- punctuation and hyphen still leave two words
+  assert not exists (select 1 from public.duplicate_guest_names where name = 'bob'),
+         'one-word alternate names are not reported';
+  msg := null;
+  begin
+    insert into public.guests (full_name, invite_code) values ('Cher', 'ZZT00B');
+  exception when check_violation then msg := 'refused';
+  end;
+  assert msg = 'refused', 'one-word full name refused';
+  msg := null;
+  begin
+    insert into public.guests (full_name, invite_code) values ('!!!', 'ZZT00C');
+  exception when check_violation then msg := 'refused';
+  end;
+  assert msg = 'refused', 'name with no letters refused';
+
   -- Rate limit: 10 misses (names and codes) in 10 minutes, then refused
   perform set_config('request.headers', '{"x-forwarded-for":"zztest-b"}', true);
   for i in 1..7 loop
