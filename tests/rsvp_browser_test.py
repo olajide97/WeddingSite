@@ -260,6 +260,15 @@ with sync_playwright() as p:
         pass
     summary = " | ".join(page.locator("#summary li").all_text_contents())
     check("couple's RSVP saves the partner as the plus one", "+ Sam Tester" in summary, summary)
+    # declined and sent, then changed to accept: the partner is ticked again
+    if page.is_visible("[data-action=edit]"):
+        page.click("[data-action=edit]")
+    c = page.locator(".rsvp-event")
+    c.nth(1).locator("input[value=yes]").check()
+    plus = c.nth(1).locator(".plus-one")
+    check("declined, then accepted: partner is ticked again",
+          plus.locator("input[type=checkbox]").is_checked()
+          and plus.locator("input[type=text]").input_value() == "Sam Tester")
 
     # ---- Phone width ---------------------------------------------------------
     m = browser.new_page(viewport={"width": 390, "height": 844})

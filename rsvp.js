@@ -209,7 +209,8 @@ function renderEvents() {
         el('label', {}, no, 'Regretfully declines')));
 
     if (invite.plus_one_allowed) {
-      const plusBox = el('input', { type: 'checkbox', checked: ev.bringing_plus_one ?? Boolean(partner) });
+      // a couple's partner is ticked unless they saved "attending without the partner"
+      const plusBox = el('input', { type: 'checkbox', checked: ev.attending === true ? ev.bringing_plus_one : Boolean(partner) });
       const plusName = el('input', {
         type: 'text', maxlength: '120', placeholder: "Your guest's full name",
         'aria-label': `Plus one's name for ${ev.name}`,
