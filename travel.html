@@ -45,11 +45,11 @@
       </div>
       <div>
         <dt>Where to stay</dt>
-        <dd>Our hotel block and recommended neighborhoods are coming soon.</dd>
+        <dd>Our preferred hotel is Aire de O:live, steps from the ocean. Room block details are coming soon; estimated rates are in the budget below.</dd>
       </div>
     </dl>
 
-    <!-- Travel budget. Figures assume a five-night stay, October 12–17, 2027. -->
+    <!-- Travel budget: ranges for a five-night stay, October 12–17, 2027, then a calculator. -->
     <section class="budget" aria-labelledby="budget-title">
       <h2 id="budget-title">A little escape to Puerto Rico</h2>
       <p>We are so excited to celebrate our love with you on the beautiful island of Puerto Rico! We know that traveling for a destination wedding takes thoughtful planning, and we want your trip to be as easy and enjoyable as possible.</p>
@@ -76,18 +76,55 @@
         </div>
       </dl>
 
-      <table class="totals">
-        <caption>Estimated total for your getaway</caption>
-        <thead>
-          <tr><th scope="col">Travel style</th><th scope="col">Estimated total</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Sharing a room</th><td><span class="nw">$1,175–$2,175</span> <span class="nw">per person</span></td></tr>
-          <tr><th scope="row">Your own room</th><td><span class="nw">$1,725–$2,975</span> <span class="nw">per person</span></td></tr>
-          <tr><th scope="row">Traveling as a couple</th><td><span class="nw">$2,350–$4,350</span> <span class="nw">per couple</span></td></tr>
-        </tbody>
-      </table>
-      <p class="note">These estimates assume a five-night stay, October 12–17, 2027, and are only a planning guide. Your actual costs will depend on how you like to travel, how long you stay, and when you book.</p>
+      <!-- Budget calculator: rates live at the top of budget.js. Without JavaScript the
+           default scenario below still shows. -->
+      <form id="budget" class="calc" aria-labelledby="calc-title">
+        <h3 id="calc-title">Estimate your getaway</h3>
+        <fieldset>
+          <legend>Flying from</legend>
+          <label><input type="radio" name="city" value="dfw" checked /> Dallas/Fort Worth</label>
+          <label><input type="radio" name="city" value="hou" /> Houston</label>
+          <label><input type="radio" name="city" value="nyc" /> New York City</label>
+        </fieldset>
+        <fieldset>
+          <legend>Room</legend>
+          <label><input type="radio" name="room" value="terra" checked /> Terra de Olive, $217/night</label>
+          <label><input type="radio" name="room" value="habitat" /> Habitat de O:live, $322/night</label>
+        </fieldset>
+        <fieldset class="pills">
+          <legend>Traveling</legend>
+          <label><input type="radio" name="traveling" value="solo" /> Own room</label>
+          <label><input type="radio" name="traveling" value="shared" checked /> Sharing a room</label>
+        </fieldset>
+        <fieldset class="pills">
+          <legend>Length of stay</legend>
+          <label><input type="radio" name="nights" value="2" /> 2 nights</label>
+          <label><input type="radio" name="nights" value="3" /> 3 nights</label>
+          <label><input type="radio" name="nights" value="4" /> 4 nights</label>
+          <label><input type="radio" name="nights" value="5" checked /> 5 nights</label>
+        </fieldset>
+        <fieldset>
+          <legend>Spending style</legend>
+          <label><input type="radio" name="style" value="budget" /> Budget-conscious</label>
+          <label><input type="radio" name="style" value="comfortable" checked /> Comfortable vacation</label>
+          <label><input type="radio" name="style" value="treat" /> Treat yourself</label>
+        </fieldset>
+
+        <div class="calc-result">
+          <p class="big" aria-live="polite"><span>Estimated per person</span> <output id="b-total">$1,653</output></p>
+          <p class="big" id="b-pair-row"><span>Total for two guests</span> <output id="b-pair">$3,306</output></p>
+        </div>
+        <dl class="calc-lines">
+          <div><dt>Hotel per person</dt><dd><output id="b-hotel">$543</output></dd></div>
+          <div><dt>Round-trip airfare</dt><dd><output id="b-airfare">$450</output></dd></div>
+          <div><dt>Dining</dt><dd><output id="b-dining">$360</output></dd></div>
+          <div><dt>Getting around</dt><dd><output id="b-transport">$100</output></dd></div>
+          <div><dt>Fun &amp; personal spending</dt><dd><output id="b-leisure">$200</output></dd></div>
+        </dl>
+        <p class="calc-save">Save about <output id="b-monthly">$184</output> a month per person, January–September 2027.</p>
+        <p class="note">Hotel rates are projected, pending confirmation of the extended room block.</p>
+      </form>
+      <p class="note">These estimates are only a planning guide. Your actual costs will depend on how you like to travel, how long you stay, and when you book.</p>
       <p>Above all, your presence is what means the most to us. We can't wait to make unforgettable memories together in Puerto Rico!</p>
     </section>
 
@@ -102,5 +139,6 @@
     <p>The Oloruntimilehins &middot; October 13, 2027 &middot; San Juan, Puerto Rico</p>
   </footer>
 
+  <script src="budget.js"></script>
 </body>
 </html>

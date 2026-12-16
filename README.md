@@ -22,15 +22,16 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 |------|-----|-------|
 | `index.html` | **Home** | Full-screen photo cover with the tabs across the top, then welcome + live countdown. |
 | `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. |
-| `travel.html` | **Travel** | Flights (SJU), getting around, where to stay. |
+| `travel.html` | **Travel** | Flights (SJU), getting around, where to stay, and a travel budget with a calculator. |
 | `faqs.html` | **FAQs** | Expandable Q&A. |
 | `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes and a song. Saves to Supabase. |
 | `story.html` | *(hidden)* | "Our Story" — built but **not linked in the nav yet**. |
 | `styles.css` | — | Shared styles for every page. |
 | `rsvp.css` | — | Styles for the RSVP form (loaded only by `rsvp.html`). |
 | `rsvp.js` | — | RSVP form logic; talks to Supabase. Project URL and publishable key at the top. |
+| `budget.js` | — | Travel page budget calculator. All its estimates (room rates, airfare, daily spending) are at the top. |
 | `supabase/setup.sql` | — | Database setup for the RSVPs (tables, security, functions, views); safe to re-run. |
-| `tests/` | — | Checks for the RSVP database (`tests/sql/`) and the RSVP page (`rsvp_browser_test.py`). Not used by the site. |
+| `tests/` | — | Checks for the RSVP database (`tests/sql/`), the RSVP page (`rsvp_browser_test.py`) and the travel budget calculator (`travel_budget_test.py`). Not used by the site. |
 | `images/cover.jpg` | — | Home page cover photo (resized to 2400px wide, ~1.1 MB). |
 | `fonts/Splatink.otf` | — | Script font for the names on the home cover and the page names on the other pages. |
 

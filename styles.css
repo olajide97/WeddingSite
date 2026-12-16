@@ -246,22 +246,41 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
 .facts .code{display:block;font-size:2.6rem;font-weight:500;line-height:1;color:var(--rose);margin-bottom:.15em}
 @media (max-width:600px){.facts > div{grid-template-columns:1fr;row-gap:.3em}}
 
-/* TRAVEL: budget — flight fares per city, then a table of estimated totals */
+/* TRAVEL: budget — flight fares per city, then the calculator */
 .budget{margin-top:clamp(56px,8vw,88px)}
 .budget h2{margin-bottom:.4em}
 .budget .facts{margin:1.6em 0 2.2em}
 .fares{list-style:none}
 .fares li{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .fares span{color:var(--muted)}
-.totals{width:100%;border-collapse:collapse;margin-bottom:.8em}
-.totals caption{text-align:left;font-size:1.45rem;font-weight:500;line-height:1.3;color:var(--tomato);margin-bottom:.4em}
-.totals th,.totals td{padding:14px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
-.totals tbody tr:last-child > *{border-bottom:1px solid var(--line)}
-.totals thead th{font-family:"Jost",var(--sans);font-size:.75rem;font-weight:500;text-transform:uppercase;
-  letter-spacing:.12em;color:var(--muted);border-top:0;padding-top:0}
-.totals tbody th{font-weight:500;padding-right:1rem}
-.totals td,.totals thead th:last-child{text-align:right}
-.nw{white-space:nowrap}  /* keep "$1,175–$2,175" and "per person" from splitting */
+.nw{white-space:nowrap}  /* keep "$435–$750" from splitting across lines */
+
+/* TRAVEL: budget calculator (budget.js) */
+.calc{margin:2.4em 0 1.6em;padding:clamp(20px,4vw,32px);border:1px solid var(--line);border-radius:12px;background:#FFFBEF}
+.calc h3{font-size:1.6rem;color:var(--tomato);margin-bottom:.4em}
+.calc fieldset{border:0;margin:0 0 1.1em;padding:0}
+.calc legend{font-family:"Jost",var(--sans);font-size:.75rem;font-weight:500;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--muted);margin-bottom:.3em}
+.calc label{display:flex;align-items:center;gap:.6em;min-height:44px;cursor:pointer}
+.calc input[type=radio]{accent-color:var(--tomato);width:1.1em;height:1.1em;flex:none}
+/* Pills: real radios (keyboard arrows still work), drawn as buttons */
+.calc .pills{display:flex;flex-wrap:wrap;gap:8px}
+.calc .pills legend{width:100%}
+.calc .pills label{position:relative;padding:0 16px;border:1px solid var(--line);border-radius:999px;
+  font-family:"Jost",var(--sans);font-size:.95rem}
+.calc .pills input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.calc .pills label:has(input:checked){background:var(--tomato);border-color:var(--tomato);color:var(--custard)}
+.calc .pills label:has(input:focus-visible){outline:2px solid var(--tomato);outline-offset:2px}
+.calc-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:12px 24px;
+  border-top:1px solid var(--line);padding-top:1.1em;margin-top:.4em}
+.calc .big span{display:block;font-family:"Jost",var(--sans);font-size:.75rem;font-weight:500;text-transform:uppercase;
+  letter-spacing:.12em;color:var(--muted)}
+.calc .big output{font-size:2.2rem;font-weight:600;line-height:1.2;color:var(--rose)}
+.calc-lines{margin:1em 0}
+.calc-lines div{display:flex;justify-content:space-between;gap:1rem;padding:6px 0;border-top:1px solid var(--line)}
+.calc-lines div:last-child{border-bottom:1px solid var(--line)}
+.calc-lines dt{color:var(--muted)}
+.calc-save output{font-weight:600;color:var(--tomato)}
 
 /* FAQ */
 .faq details{border-bottom:1px solid var(--line)}
