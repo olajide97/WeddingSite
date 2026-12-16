@@ -514,6 +514,10 @@ revoke all on sequence public.guest_details_id_seq from anon, authenticated;
 -- fills the partner in as the plus one (plus_one_allowed must be true).
 alter table public.guests
   add column if not exists partner_name text check (char_length(partner_name) <= 120);
+-- A half-filled couple would silently lose the partner, so refuse it
+alter table public.guests drop constraint if exists guests_couple_complete;
+alter table public.guests add constraint guests_couple_complete
+  check (partner_name is null or (plus_one_allowed and partner_name = any(alternate_names)));
 
 -- get_invite: also returns the guest's current details ('details', or null).
 -- Phone and email are never returned in full, since anyone who knows a guest's name

@@ -139,7 +139,8 @@ bottom of the setup script. To leave someone off an event, delete their row in
 `alternate_names` `{"Kristi Charles","Terrell Charles"}` so either name finds it,
 `partner_name` *Terrell Charles*, and `plus_one_allowed` ticked. The page says
 "Hello, Kristi & Terrell" and has Terrell ticked and filled in as the plus one
-("We're both coming"), so the couple is counted once.
+("We're both coming"), so the couple is counted once. The database refuses a couple with
+`plus_one_allowed` unticked or the partner missing from `alternate_names`.
 
 **How answers are stored:** every change adds a new row to `rsvps` (nothing is
 overwritten), so the newest row per guest and event is the current answer and the

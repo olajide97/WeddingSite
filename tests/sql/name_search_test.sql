@@ -60,6 +60,24 @@ begin
   end;
   assert msg = 'refused', 'name with no letters refused';
 
+  -- A couple needs plus_one_allowed and the partner's name in alternate_names
+  msg := null;
+  begin
+    insert into public.guests (full_name, invite_code, partner_name, alternate_names)
+    values ('Ann & Lee Couple', 'ZZT00E', 'Lee Couple', '{"Ann Couple","Lee Couple"}');
+  exception when check_violation then msg := 'refused';
+  end;
+  assert msg = 'refused', 'couple without plus one refused';
+  msg := null;
+  begin
+    insert into public.guests (full_name, invite_code, plus_one_allowed, partner_name, alternate_names)
+    values ('Ann & Lee Couple', 'ZZT00E', true, 'Lee Couple', '{"Ann Couple"}');
+  exception when check_violation then msg := 'refused';
+  end;
+  assert msg = 'refused', 'couple without partner in alternate names refused';
+  insert into public.guests (full_name, invite_code, plus_one_allowed, partner_name, alternate_names)
+  values ('Ann & Lee Couple', 'ZZT00E', true, 'Lee Couple', '{"Ann Couple","Lee Couple"}');
+
   -- Rate limit: 10 misses (names and codes) in 10 minutes, then refused
   perform set_config('request.headers', '{"x-forwarded-for":"zztest-b"}', true);
   for i in 1..7 loop
