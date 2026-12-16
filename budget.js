@@ -33,5 +33,4 @@ function update() {
 }
 
 form.addEventListener('change', update);
-form.addEventListener('submit', (e) => e.preventDefault());
 update();
