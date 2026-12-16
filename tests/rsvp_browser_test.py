@@ -261,8 +261,7 @@ with sync_playwright() as p:
     summary = " | ".join(page.locator("#summary li").all_text_contents())
     check("couple's RSVP saves the partner as the plus one", "+ Sam Tester" in summary, summary)
     # declined and sent, then changed to accept: the partner is ticked again
-    if page.is_visible("[data-action=edit]"):
-        page.click("[data-action=edit]")
+    page.click("[data-action=edit]")
     c = page.locator(".rsvp-event")
     c.nth(1).locator("input[value=yes]").check()
     plus = c.nth(1).locator(".plus-one")
