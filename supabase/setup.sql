@@ -332,6 +332,7 @@ alter table private.lookup_misses enable row level security;
 revoke all on private.lookup_misses from public, anon, authenticated;
 
 -- 'José García-Lopez' -> 'jose garcia lopez'; "O'Brien" -> 'obrien'
+-- Any whitespace (tab, non-breaking space from pasted text) separates words like a space.
 create or replace function private.normalize_name(p text)
 returns text
 language sql
@@ -340,7 +341,7 @@ set search_path = ''
 as $$
   select btrim(regexp_replace(regexp_replace(
            lower(extensions.unaccent('extensions.unaccent'::regdictionary, coalesce(p, ''))),
-           '[^a-z0-9 -]', '', 'g'),
+           '[^a-z0-9\s-]', '', 'g'),
          '[\s-]+', ' ', 'g'))
 $$;
 

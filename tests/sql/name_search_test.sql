@@ -23,6 +23,9 @@ begin
   assert public.find_invite_by_name('sam twin') is null, 'ambiguous name returns nothing';
   assert public.find_invite_by_name('jose') is null, 'one word returns nothing';
   assert public.find_invite_by_name('jose garc') is null, 'no partial matches';
+  -- pasted text can carry a non-breaking space or a tab: both still separate words
+  insert into public.guests (full_name, invite_code) values ('Ada' || chr(160) || 'Obi', 'ZZT00D');
+  assert (public.find_invite_by_name(E'ada\tobi')->>'code') = 'ZZT00D', 'non-breaking space and tab are spaces';
 
   -- duplicate_guest_names: names (after normalizing) that belong to more than one guest
   insert into public.guests (full_name, invite_code, alternate_names) values
