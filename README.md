@@ -137,8 +137,8 @@ bottom of the setup script. To leave someone off an event, delete their row in
 
 **Couples** share one invitation. Example: `full_name` *Cristi & Jerrel Light*,
 `alternate_names` `{"Cristi Light","Jerrel Light"}` so either name finds it,
-`partner_name` *Terrell Charles*, and `plus_one_allowed` ticked. The page says
-"Hello, Cristi & Jerrel" and has Jerrel  ticked and filled in as the plus one
+`partner_name` *Jerrel Light*, and `plus_one_allowed` ticked. The page says
+"Hello, Cristi & Jerrel" and has Jerrel ticked and filled in as the plus one
 ("We're both coming"), so the couple is counted once. The database refuses a couple with
 `plus_one_allowed` unticked or the partner missing from `alternate_names`.
 
