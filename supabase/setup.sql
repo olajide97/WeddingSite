@@ -807,6 +807,25 @@ order by array_position(array['XS','S','M','L','XL','2XL','3XL'], size);
 revoke all on public.current_guest_details, public.island_by_day, public.shirt_size_counts
   from anon, authenticated;
 
+-- Names (after normalizing, full or alternate) that belong to more than one guest.
+-- Those guests can't find themselves by name: change a full_name or alternate name
+-- until this view is empty.
+create or replace view public.duplicate_guest_names with (security_invoker = true) as
+with n as (
+  select id, private.normalize_name(full_name) as name from public.guests
+  union
+  select id, private.normalize_name(unnest(alternate_names)) from public.guests
+)
+select n.name,
+       array_agg(distinct n.id)                          as guest_ids,
+       array_agg(distinct g.full_name order by g.full_name) as guests
+from n
+join public.guests g on g.id = n.id
+group by n.name
+having count(distinct n.id) > 1;
+
+revoke all on public.duplicate_guest_names from anon, authenticated;
+
 -- A second test guest (no plus-one option) for the browser tests. Delete before launch:
 --   delete from public.guests where invite_code in ('TEST01', 'TEST02');
 insert into public.guests (full_name, email, invite_code, plus_one_allowed)

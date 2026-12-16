@@ -30,12 +30,11 @@
     <p class="sub">October 13, 2027, in San Juan, Puerto Rico</p>
   </header>
 
-  <!-- RSVP: guests find their invitation by full name (or the code on it), then answer each event.
-       Answers are saved to Supabase by rsvp.js (project URL and key are at its top).
-       Invite links can skip the lookup: rsvp.html?code=ABC123 -->
+  <!-- RSVP: guests find their invitation by full name, then answer each event.
+       Answers are saved to Supabase by rsvp.js (project URL and key are at its top). -->
   <main class="page">
 
-    <!-- Step 1: find the invitation by name, or by code -->
+    <!-- Step 1: find the invitation by name -->
     <form id="lookup" class="rsvp" novalidate>
       <h2>Will you join us?</h2>
       <p class="intro">Enter your full name, as it is on your invitation, to RSVP for each event of the celebration.</p>
@@ -43,16 +42,7 @@
       <div class="name-row">
         <input id="name" name="name" type="text" maxlength="120" autocomplete="name"
                spellcheck="false" placeholder="First and last name" />
-        <button class="btn" type="submit" data-find="name">Find me</button>
-      </div>
-      <p class="actions"><button class="link-btn" type="button" id="show-code">Have a code? Enter it instead</button></p>
-      <div id="code-row" class="code-section" hidden>
-        <label class="field-label" for="code">Invitation code</label>
-        <div class="code-row">
-          <input id="code" name="code" type="text" maxlength="12" autocomplete="off"
-                 autocapitalize="characters" spellcheck="false" placeholder="e.g. A1B2C3" />
-          <button class="btn" type="submit" data-find="code">Find my invite</button>
-        </div>
+        <button class="btn" type="submit">Find me</button>
       </div>
     </form>
 

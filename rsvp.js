@@ -3,6 +3,7 @@
 //   find_invite_by_name(name)     -> { code, name } for exactly one matching guest, else null
 //   get_invite(code)              -> guest name, plus-one rule, invited events + current answers
 //   submit_rsvp(code, responses, details) -> saves the answers and the guest's details (-1: unknown code)
+// Guests only ever type their name; the code comes back from the name search and is never shown.
 // Lookups that miss too often are refused for a while with the error 'rate_limited'.
 
 // Pinned version: update deliberately, after testing the form.
@@ -39,8 +40,8 @@ let code = '';
 let invite = null;
 let foundCode = '';   // the code behind a name match, used once the guest confirms
 
-const NOT_FOUND = "We couldn't find that name. Try the name on your invitation, or use your code.";
-const RATE_LIMITED = 'Too many tries. Please wait a few minutes or use the code on your invitation.';
+const NOT_FOUND = "We couldn't find that name. Try it exactly as it is on your invitation.";
+const RATE_LIMITED = 'Too many tries. Please wait a few minutes and try again.';
 const NOT_CONNECTED = 'RSVPs are not connected yet. Please check back soon.';
 const NO_CONTACT = 'Please add a phone number or email so we can reach you.';
 const BAD_EMAIL = 'Please check your email address.';
@@ -119,8 +120,9 @@ async function lookup(rawCode) {
     console.error(error);
     return;
   }
-  if (!data) {
-    setStatus("We couldn't find that code. Please check your invitation and try again.", true);
+  if (!data) {   // the guest was removed between the name search and "Yes, that's me"
+    show(lookupForm);
+    setStatus(NOT_FOUND, true);
     return;
   }
 
@@ -175,11 +177,6 @@ function backToSearch() {
   setStatus('');
   show(lookupForm);
   $('name').focus();
-}
-
-function showCodeRow() {
-  $('code-row').hidden = false;
-  $('show-code').hidden = true;
 }
 
 // ---- Step 2: one block per event --------------------------------------------
@@ -370,7 +367,7 @@ async function submit() {
     return;
   }
   if (error || data === -1) {   // -1: the code is no longer on the guest list
-    setStatus(SERVER_COPY[error.message] || 'Your RSVP did not go through. Please try again.', true);
+    setStatus(SERVER_COPY[error?.message] || 'Your RSVP did not go through. Please try again.', true);
     console.error(error);
     return;
   }
@@ -431,20 +428,12 @@ function showSummary(responses, details) {
 $('fun-label').textContent = FUN_QUESTION;
 eventList.addEventListener('change', updateShirts);
 
-lookupForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  // Enter in a box submits with the form's first button, so the focused box decides too
-  const byCode = e.submitter?.dataset.find === 'code' || document.activeElement === $('code');
-  if (byCode) lookup($('code').value);
-  else findByName($('name').value);
-});
-$('show-code').addEventListener('click', () => { showCodeRow(); $('code').focus(); });
+lookupForm.addEventListener('submit', (e) => { e.preventDefault(); findByName($('name').value); });
 answersForm.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
 
 document.addEventListener('click', (e) => {
   const action = e.target.closest('[data-action]')?.dataset.action;
   if (action === 'restart' || action === 'confirm-no') {
-    $('code').value = '';
     backToSearch();
   } else if (action === 'confirm-yes') {
     lookup(foundCode);
@@ -453,11 +442,3 @@ document.addEventListener('click', (e) => {
     show(answersForm);
   }
 });
-
-// Invite links can carry the code: rsvp.html?code=ABC123
-const linkCode = new URLSearchParams(location.search).get('code');
-if (linkCode) {
-  showCodeRow();
-  $('code').value = linkCode;
-  lookup(linkCode);
-}

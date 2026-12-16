@@ -24,6 +24,19 @@ begin
   assert public.find_invite_by_name('jose') is null, 'one word returns nothing';
   assert public.find_invite_by_name('jose garc') is null, 'no partial matches';
 
+  -- duplicate_guest_names: names (after normalizing) that belong to more than one guest
+  insert into public.guests (full_name, invite_code, alternate_names) values
+    ('Jose Garcia Lopez', 'ZZT006', '{}'),
+    ('Robert Smith',      'ZZT007', '{}');   -- clashes with Bob Smith's alternate name
+  assert (select guests from public.duplicate_guest_names where name = 'jose garcia lopez')
+         = '{"Jose Garcia Lopez","José García-Lopez"}', 'accent/hyphen variants are duplicates';
+  assert (select guests from public.duplicate_guest_names where name = 'robert smith')
+         = '{"Bob Smith","Robert Smith"}', 'alternate name clashing with a full name';
+  assert (select array_length(guest_ids, 1) from public.duplicate_guest_names where name = 'sam twin') = 2,
+         'same full name';
+  assert not exists (select 1 from public.duplicate_guest_names where name = 'dara obrien'),
+         'unique names not listed';
+
   -- Rate limit: 10 misses (names and codes) in 10 minutes, then refused
   perform set_config('request.headers', '{"x-forwarded-for":"zztest-b"}', true);
   for i in 1..7 loop

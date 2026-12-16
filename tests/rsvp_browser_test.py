@@ -11,8 +11,8 @@ import sys
 from playwright.sync_api import sync_playwright
 
 BASE, SHOTS = sys.argv[1], sys.argv[2]
-NOT_FOUND = "We couldn't find that name. Try the name on your invitation, or use your code."
-RATE_LIMITED = "Too many tries. Please wait a few minutes or use the code on your invitation."
+NOT_FOUND = "We couldn't find that name. Try it exactly as it is on your invitation."
+RATE_LIMITED = "Too many tries. Please wait a few minutes and try again."
 FUN_QUESTION = "What song will get you on the dance floor?"
 results = []
 
@@ -32,8 +32,12 @@ def wait_status(page, text, timeout=15000):
     return page.text_content("#status")
 
 
-def open_invite(page, code="TEST01"):
-    page.goto(f"{BASE}/rsvp.html?code={code}")
+def open_invite(page, name="Test Guest"):
+    page.goto(f"{BASE}/rsvp.html")
+    page.fill("#name", name)
+    page.click("#lookup button[type=submit]")
+    page.wait_for_selector("#confirm:not([hidden])", timeout=15000)
+    page.click("[data-action=confirm-yes]")
     page.wait_for_selector("#answers:not([hidden]) .rsvp-event", timeout=15000)
     return page.locator(".rsvp-event")
 
@@ -49,14 +53,12 @@ with sync_playwright() as p:
     page.wait_for_load_state("networkidle")
     check("rsvp.js loads with no script errors", not errors, "; ".join(errors))
 
-    hidden_before = not page.is_visible("#code")
-    page.click("#show-code")
-    check("code row hidden until 'Have a code?'", hidden_before and page.is_visible("#code"))
-
-    page.fill("#code", "ZZZZZZ")
-    page.click("#code-row button[type=submit]")
-    status = wait_status(page, "couldn't find")
-    check("wrong code shows 'We couldn't find that code…'", "couldn't find that code" in status, status)
+    check("no code entry on the page",
+          page.locator("#code, #show-code, #code-row").count() == 0)
+    page.goto(f"{BASE}/rsvp.html?code=TEST01")
+    page.wait_for_load_state("networkidle")
+    check("?code= link shows the plain name search",
+          page.is_visible("#name") and not page.is_visible("#answers"))
 
     page.goto(f"{BASE}/rsvp.html")
     page.fill("#name", "  test   GUEST ")
@@ -206,8 +208,20 @@ with sync_playwright() as p:
         pass
     check("returning guest can send with contact boxes blank", page.is_visible("#done"), page.text_content("#status"))
 
+    # Review Focus 1: the guest was deleted while the form was open (submit_rsvp returns -1)
+    open_invite(page)
+    page.route("**/rest/v1/rpc/submit_rsvp", lambda r: r.fulfill(
+        status=200, content_type="application/json", body="-1"))
+    before = len(errors)
+    page.click("#answers button[type=submit]")
+    status = wait_status(page, "did not go through")
+    check("send to a deleted guest shows the failure message, no script error",
+          status == "Your RSVP did not go through. Please try again." and len(errors) == before,
+          f"{status} {errors[before:]}")
+    page.unroute("**/rest/v1/rpc/submit_rsvp")
+
     # Review Focus 3 and 4: TEST02 has no plus-one option and an answer saved under an old wording
-    c = open_invite(page, "TEST02")
+    c = open_invite(page, "Second Tester")
     c.nth(0).locator("input[value=yes]").check()
     check("no plus-one guest never sees plus-one shirt size",
           page.locator("#plus-shirt-wrap").count() == 1 and not page.is_visible("#plus-shirt-wrap")
@@ -231,14 +245,9 @@ with sync_playwright() as p:
     check("390px: name row has no overflow and Find me is full width",
           overflow <= 0 and abs(widths[0] - widths[1]) < 1, f"overflow {overflow}, {widths}")
     m.screenshot(path=f"{SHOTS}/rsvp-390-lookup.png", full_page=True)
-    m.click("#show-code")
-    btn_w = m.evaluate("document.querySelector('.code-row .btn').getBoundingClientRect().width")
-    row_w = m.evaluate("document.querySelector('.code-row').getBoundingClientRect().width")
     overflow = m.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     check("390px: no horizontal overflow (lookup)", overflow <= 0, str(overflow))
-    check("390px: code button full width", abs(btn_w - row_w) < 1, f"{btn_w} vs {row_w}")
-    m.goto(f"{BASE}/rsvp.html?code=TEST01")
-    m.wait_for_selector("#answers:not([hidden]) .rsvp-event", timeout=15000)
+    open_invite(m)
     overflow = m.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     check("390px: no horizontal overflow (answers)", overflow <= 0, str(overflow))
     m.locator(".rsvp-event").nth(0).locator("input[value=yes]").check()
@@ -257,13 +266,17 @@ with sync_playwright() as p:
 
     # ---- Rate limit (last: uses up this machine's lookups) --------------------
     for i in range(10):
-        page.goto(f"{BASE}/rsvp.html?code=NOPE{i:02d}")
+        page.goto(f"{BASE}/rsvp.html")
+        page.fill("#name", f"Nobody Number {i:02d}")
+        page.click("#lookup button[type=submit]")
         page.wait_for_function("document.getElementById('status').textContent.includes(\"couldn't find\")"
                                " || document.getElementById('status').textContent.includes('Too many')",
                                timeout=15000)
-    page.goto(f"{BASE}/rsvp.html?code=TEST01")
+    page.goto(f"{BASE}/rsvp.html")
+    page.fill("#name", "Test Guest")
+    page.click("#lookup button[type=submit]")
     status = wait_status(page, "Too many")
-    check("rate-limited code shows wait message", status == RATE_LIMITED, status)
+    check("rate-limited name lookup shows wait message", status == RATE_LIMITED, status)
 
     check("no script errors during the run", not errors, "; ".join(errors))
     browser.close()

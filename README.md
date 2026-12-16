@@ -24,7 +24,7 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. |
 | `travel.html` | **Travel** | Flights (SJU), getting around, where to stay. |
 | `faqs.html` | **FAQs** | Expandable Q&A. |
-| `rsvp.html` | **RSVP** | Find your invitation by full name (or code), answer each event, add contact, trip dates, shirt sizes and a song. Saves to Supabase. |
+| `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes and a song. Saves to Supabase. |
 | `story.html` | *(hidden)* | "Our Story" — built but **not linked in the nav yet**. |
 | `styles.css` | — | Shared styles for every page. |
 | `rsvp.css` | — | Styles for the RSVP form (loaded only by `rsvp.html`). |
@@ -98,21 +98,20 @@ Body text uses a deep shade of Tomato Jam (`#4A1A1F`) so paragraphs stay readabl
 
 ## RSVPs (Supabase)
 
-Guests type their full name and confirm "Is this you?", or use the code on their
-invitation instead. Then they answer **each event separately** (Welcome Party,
-Wedding Day, Beach Day, Friday), add a plus one per event if allowed, and fill in
-how to reach them, their trip dates, shirt sizes and the fun question. Invite links
-skip the lookup: `rsvp.html?code=ABC123`.
+Guests type their full name and confirm "Is this you?". Name search is the only way
+in: the invite code is used behind the scenes and never typed or shown. Then they
+answer **each event separately** (Welcome Party, Wedding Day, Beach Day, Friday), add
+a plus one per event if allowed, and fill in how to reach them, their trip dates,
+shirt sizes and the fun question.
 
 **Name search:** the name must match one guest exactly, ignoring case, accents,
 punctuation and extra spaces (hyphens count as spaces), with at least two words. No
-partial matches, and if two guests share a name neither is shown, so those guests
-use their code. For nicknames or maiden names, add them to the guest's
+partial matches, and if two guests share a name neither is shown, so check the
+`duplicate_guest_names` view before launch (see Setup). For nicknames or maiden names, add them to the guest's
 `alternate_names` (a list, e.g. `{"Bobby Smith","Robert Smith"}`); the page always
 shows the name in `full_name`.
 
-**Too many tries:** after 10 lookups that find nothing (by name or code) in 10
-minutes, the same visitor is asked to wait. Lookups that succeed never count.
+**Too many tries:** after 10 name lookups that find nothing in 10 minutes, the same visitor is asked to wait. Lookups that succeed never count.
 
 **Setup (once):**
 
@@ -123,8 +122,9 @@ minutes, the same visitor is asked to wait. Lookups that succeed never count.
 2. In Supabase, click **Connect** (or Project Settings → API Keys) and copy the
    project URL and the **publishable** key (or legacy `anon` key) into the top of
    `rsvp.js`. Never use the secret / `service_role` key on the site.
-3. Deploy, open `/rsvp.html?code=TEST01`, and try it.
-4. **Before launch, delete both test guests:**
+3. Deploy, open `/rsvp.html`, search for *Test Guest*, and try it.
+4. After adding guests, check that `duplicate_guest_names` is empty.
+5. **Before launch, delete both test guests:**
    `delete from public.guests where invite_code in ('TEST01', 'TEST02');`
 
 **Adding guests:** add rows to `guests` in the Table Editor (leave `invite_code`
@@ -158,6 +158,7 @@ only shows in the box if the wording still matches.
 | `current_guest_details` | Every guest's newest phone, email, trip dates, shirt sizes and song |
 | `island_by_day` | Per day in October 2027: guests and plus ones in Puerto Rico (only guests who gave both dates), with names |
 | `shirt_size_counts` | Shirts needed per size, guests and plus ones together |
+| `duplicate_guest_names` | Names that match more than one guest. Those guests can't find themselves; make each name unique until this is empty |
 
 **Superset (optional):** the bottom of `setup.sql` has a commented-out block that
 creates a read-only `superset_reader` login. Set a password, run it, then add a
