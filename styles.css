@@ -268,19 +268,22 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
 .calc .pills legend{width:100%}
 .calc .pills label{position:relative;padding:0 16px;border:1px solid var(--line);border-radius:999px;
   font-family:"Jost",var(--sans);font-size:.95rem}
-.calc .pills input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.calc .pills label:has(input:checked){background:var(--tomato);border-color:var(--tomato);color:var(--custard)}
-.calc .pills label:has(input:focus-visible){outline:2px solid var(--tomato);outline-offset:2px}
+/* without :has() the plain radio stays visible inside the pill */
+@supports selector(:has(*)){
+  .calc .pills input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .calc .pills label:has(input:checked){background:var(--tomato);border-color:var(--tomato);color:var(--custard)}
+  .calc .pills label:has(input:focus-visible){outline:2px solid var(--tomato);outline-offset:2px}
+}
 .calc-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:12px 24px;
   border-top:1px solid var(--line);padding-top:1.1em;margin-top:.4em}
 .calc .big span{display:block;font-family:"Jost",var(--sans);font-size:.75rem;font-weight:500;text-transform:uppercase;
   letter-spacing:.12em;color:var(--muted)}
-.calc .big output{font-size:2.2rem;font-weight:600;line-height:1.2;color:var(--rose)}
+.calc .big strong{font-size:2.2rem;font-weight:600;line-height:1.2;color:var(--rose)}
 .calc-lines{margin:1em 0}
 .calc-lines div{display:flex;justify-content:space-between;gap:1rem;padding:6px 0;border-top:1px solid var(--line)}
 .calc-lines div:last-child{border-bottom:1px solid var(--line)}
 .calc-lines dt{color:var(--muted)}
-.calc-save output{font-weight:600;color:var(--tomato)}
+.calc-save strong{font-weight:600;color:var(--tomato)}
 
 /* FAQ */
 .faq details{border-bottom:1px solid var(--line)}
