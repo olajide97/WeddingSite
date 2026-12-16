@@ -125,14 +125,21 @@ shows the name in `full_name`.
    `rsvp.js`. Never use the secret / `service_role` key on the site.
 3. Deploy, open `/rsvp.html`, search for *Test Guest*, and try it.
 4. After adding guests, check that `duplicate_guest_names` is empty.
-5. **Before launch, delete both test guests:**
-   `delete from public.guests where invite_code in ('TEST01', 'TEST02');`
+5. **Before launch, delete the test guests** (the browser tests' reset script also adds
+   `TEST03`, the couple *Pat & Sam Tester*):
+   `delete from public.guests where invite_code in ('TEST01', 'TEST02', 'TEST03');`
 
 **Adding guests:** add rows to `guests` in the Table Editor (leave `invite_code`
 blank to get a random 6-character code; tick `plus_one_allowed` for anyone who gets
 a plus one). Then re-run the "invite every guest to every event" insert at the
 bottom of the setup script. To leave someone off an event, delete their row in
 `invitations`.
+
+**Couples** share one invitation. Example: `full_name` *Kristi & Terrell Charles*,
+`alternate_names` `{"Kristi Charles","Terrell Charles"}` so either name finds it,
+`partner_name` *Terrell Charles*, and `plus_one_allowed` ticked. The page says
+"Hello, Kristi & Terrell" and has Terrell ticked and filled in as the plus one
+("We're both coming"), so the couple is counted once.
 
 **How answers are stored:** every change adds a new row to `rsvps` (nothing is
 overwritten), so the newest row per guest and event is the current answer and the

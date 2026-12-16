@@ -509,6 +509,12 @@ alter table public.guest_details enable row level security;
 revoke all on public.guest_details from anon, authenticated;
 revoke all on sequence public.guest_details_id_seq from anon, authenticated;
 
+-- A couple shares one invitation: list both full names in alternate_names so either
+-- finds it, and put the other person in partner_name. The page greets both and
+-- fills the partner in as the plus one (plus_one_allowed must be true).
+alter table public.guests
+  add column if not exists partner_name text check (char_length(partner_name) <= 120);
+
 -- get_invite: also returns the guest's current details ('details', or null).
 -- Phone and email are never returned in full, since anyone who knows a guest's name
 -- can open their invite: only hints ('•••• 1234', 'j•••@example.com'). A blank phone or
@@ -534,6 +540,7 @@ begin
   return jsonb_build_object(
     'name', g.full_name,
     'plus_one_allowed', g.plus_one_allowed,
+    'partner_name', g.partner_name,
     'events', coalesce((
       select jsonb_agg(
                jsonb_build_object(

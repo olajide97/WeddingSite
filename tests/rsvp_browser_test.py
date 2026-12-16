@@ -232,6 +232,35 @@ with sync_playwright() as p:
     check("TEST02 email shows only a hint", page.input_value("#email") == ""
           and "s•••@example.com" in ph, ph)
 
+    # ---- Couples: one invitation, either name finds it, partner is the plus one ----
+    page.goto(f"{BASE}/rsvp.html")
+    page.fill("#name", "sam tester")
+    page.click("#lookup button[type=submit]")
+    page.wait_for_selector("#confirm:not([hidden])", timeout=15000)
+    check("partner's name finds the couple's invitation",
+          page.text_content("#confirm-name") == "Pat & Sam Tester", page.text_content("#confirm-name"))
+    page.click("[data-action=confirm-yes]")
+    page.wait_for_selector("#answers:not([hidden]) .rsvp-event", timeout=15000)
+    hello = page.text_content("#hello")
+    check("couple greeting names both", hello == "Hello, Pat & Sam", hello)
+    c = page.locator(".rsvp-event")
+    c.nth(0).locator("input[value=yes]").check()
+    plus = c.nth(0).locator(".plus-one")
+    check("partner is ticked and filled in as the plus one",
+          plus.locator("input[type=checkbox]").is_checked()
+          and plus.locator("input[type=text]").input_value() == "Sam Tester"
+          and "both coming" in plus.text_content(), plus.text_content())
+    for i in range(1, 4):
+        c.nth(i).locator("input[value=no]").check()
+    page.fill("#email", "pat@example.com")
+    page.click("#answers button[type=submit]")
+    try:
+        page.wait_for_selector("#done:not([hidden])", timeout=15000)
+    except Exception:
+        pass
+    summary = " | ".join(page.locator("#summary li").all_text_contents())
+    check("couple's RSVP saves the partner as the plus one", "+ Sam Tester" in summary, summary)
+
     # ---- Phone width ---------------------------------------------------------
     m = browser.new_page(viewport={"width": 390, "height": 844})
     m.on("pageerror", lambda e: errors.append(str(e)))

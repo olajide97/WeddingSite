@@ -182,8 +182,11 @@ function backToSearch() {
 // ---- Step 2: one block per event --------------------------------------------
 
 function renderEvents() {
-  const firstName = invite.name.split(' ')[0];
-  $('hello').textContent = `Hello, ${firstName}`;
+  const first = (name) => name.split(' ')[0];
+  const partner = invite.partner_name;   // a couple's other person, filled in as the plus one
+  $('hello').textContent = partner
+    ? `Hello, ${first(invite.name)} & ${first(partner)}`
+    : `Hello, ${first(invite.name)}`;
   eventList.replaceChildren();
   fillDetails(invite.details);
 
@@ -206,16 +209,16 @@ function renderEvents() {
         el('label', {}, no, 'Regretfully declines')));
 
     if (invite.plus_one_allowed) {
-      const plusBox = el('input', { type: 'checkbox', checked: ev.bringing_plus_one === true });
+      const plusBox = el('input', { type: 'checkbox', checked: ev.bringing_plus_one ?? Boolean(partner) });
       const plusName = el('input', {
         type: 'text', maxlength: '120', placeholder: "Your guest's full name",
         'aria-label': `Plus one's name for ${ev.name}`,
       });
-      plusName.value = ev.plus_one_name || '';
+      plusName.value = ev.plus_one_name || partner || '';
       plusName.hidden = !plusBox.checked;
 
       const plusWrap = el('div', { class: 'plus-one' },
-        el('label', { class: 'check' }, plusBox, 'I’m bringing a plus one'),
+        el('label', { class: 'check' }, plusBox, partner ? 'We’re both coming' : 'I’m bringing a plus one'),
         plusName);
       plusWrap.hidden = ev.attending !== true;
 
