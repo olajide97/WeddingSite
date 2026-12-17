@@ -10,9 +10,11 @@ pinned: false
 
 # Our Wedding Site
 
-A multi-page static wedding website served by a Hugging Face **static Space**
-(`sdk: static` serves `index.html` at the root; other `.html` files are reachable
-by their path, e.g. `/details.html`). No build step — it's plain HTML/CSS/JS.
+A multi-page static wedding website, live on GitHub Pages at
+https://olajide97.github.io/WeddingSite/ (published from `main`). No build step: it's
+plain HTML/CSS/JS. To try it on your computer, run `python -m http.server 8000 --bind 127.0.0.1`
+in this folder and open http://127.0.0.1:8000.
+For how it's built and how to work on it, see `docs/architecture.md` and `docs/development.md`.
 
 Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto Rico**.
 
@@ -42,8 +44,8 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 - **Photo:** `images/cover.jpg`, full screen, with a light dark tint so the text reads.
 - **Tabs:** HOME | DETAILS | TRAVEL | FAQS | RSVP — spaced capitals in Jost across the
   top of the photo, divided by thin bars; an orange underline slides in on hover.
-  On the home page the tabs live inside the cover (`<nav class="cover-nav">`); every
-  other page keeps the regular sticky menu bar.
+  On the home page the tabs live inside the cover (`<nav class="cover-nav">`); the
+  other pages have the same tabs in their header band. They scroll away with the page.
 - **Names:** "THE" over "Oloruntimilehins" in **Splatink**, in Vanilla Custard.
 - **Date line:** "OCTOBER 13, 2027 • SAN JUAN, PUERTO RICO" in spaced Jost capitals.
 - To change the photo, replace `images/cover.jpg` (keep the name). If the names sit
@@ -194,15 +196,8 @@ creates a read-only `superset_reader` login. Set a password, run it, then add a
 PostgreSQL database in Superset using Supabase's **Session pooler** connection
 string with that user.
 
-**Tests:**
-
-- Database: run each file in `tests/sql/` (whole file) in the SQL Editor. Each
-  returns `result = ok`; a failed check stops with its message and undoes itself.
-- Page: run `tests/sql/reset_test_guests.sql`, serve the folder with
-  `python -m http.server 8000 --bind 127.0.0.1`, then, with Playwright for Python
-  installed, `python tests/rsvp_browser_test.py http://127.0.0.1:8000 <screenshot folder>`.
-  It prints `N/N passed`. Its last check uses up this computer's lookups, so run the
-  reset script again before using the form.
+**Tests:** see the table in `docs/development.md`. The RSVP page test and the database
+tests run against the live project.
 
 ## Showing the hidden "Our Story" page
 
@@ -226,18 +221,14 @@ so a renamed event must be changed there too, e.g.
 
 ## Deploy
 
-This is the `TheJuiceman/Site` static Space. Changes go in through pull requests:
+GitHub Pages publishes the `main` branch of `olajide97/WeddingSite`. Changes go in
+through pull requests: push a branch, open a PR on GitHub, and merge it. The site
+updates a minute or two later. Database changes are applied in Supabase separately
+(see `supabase/CLAUDE.md`).
 
-1. Open a PR (Space → **Community** → **New pull request**, or `hf` CLI), which
-   gives a ref like `refs/pr/5`.
-2. `git fetch origin refs/pr/5:pr/5` → `git checkout pr/5` → make changes → commit.
-3. `git push origin pr/5:refs/pr/5`, then hit **Publish** on the PR to merge it.
+### History (earlier Hugging Face Space)
 
-**Binary files** (images, fonts) must be stored with Git LFS/Xet or Hugging Face
-rejects the push. `.gitattributes` already tracks `*.jpg *.jpeg *.png *.webp` and
-`*.otf *.ttf *.woff *.woff2`; for other types run `git lfs track "*.ext"` first.
-
-### History
+The site first lived in the Hugging Face Space `TheJuiceman/Site`. Its PRs:
 
 | PR | Name | Changes |
 |----|------|---------|
