@@ -24,7 +24,7 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. The dropdowns are switched off for now (the `closed` class in `details.html` says how to turn them back on). |
 | `travel.html` | **Travel** | Flights (SJU), where to stay, with the room block rates, a travel budget with a calculator, and a link to ideas for things to do. |
 | `faqs.html` | **FAQs** | Expandable Q&A. |
-| `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes and a song. Saves to Supabase. |
+| `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes, dietary needs and a song. Saves to Supabase. |
 | `story.html` | *(hidden)* | "Our Story" — built but **not linked in the nav yet**. |
 | `styles.css` | — | Shared styles for every page. |
 | `rsvp.css` | — | Styles for the RSVP form (loaded only by `rsvp.html`). |
@@ -106,7 +106,7 @@ Guests type their full name and confirm "Is this you?". Name search is the only 
 in: the invite code is used behind the scenes and never typed or shown. Then they
 answer **each event separately** (Welcome Party, Wedding Day, Beach Day, Optional activity), add
 a plus one per event if allowed, and fill in how to reach them, their trip dates,
-shirt sizes and the fun question.
+shirt sizes, dietary needs or allergies, and the fun question.
 
 **Name search:** the name must match one guest exactly, ignoring case, accents,
 punctuation and extra spaces (hyphens, tabs and non-breaking spaces count as spaces), with at least two words
@@ -168,7 +168,7 @@ only shows in the box if the wording still matches.
 | `event_headcount` | Per event: invited, attending, plus ones, total headcount, declined, no response |
 | `current_rsvps` | Every guest's current answer for each event, with plus-one names |
 | `daily_rsvp_activity` | Yes / no / plus-one responses per day per event (Central time) |
-| `current_guest_details` | Every guest's newest phone, email, trip dates, shirt sizes and song |
+| `current_guest_details` | Every guest's newest phone, email, trip dates, shirt sizes, song and dietary needs |
 | `island_by_day` | Per day in October 2027: guests and plus ones in Puerto Rico (only guests who gave both dates), with names |
 | `shirt_size_counts` | Shirts needed per size, guests and plus ones together |
 | `duplicate_guest_names` | Names that match more than one guest. Those guests can't find themselves; make each name unique until this is empty |
