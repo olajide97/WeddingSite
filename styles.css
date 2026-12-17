@@ -244,6 +244,7 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
 .facts > div:last-child{border-bottom:1px solid var(--line)}
 .facts dt{font-size:1.45rem;font-weight:500;line-height:1.3;color:var(--tomato)}
 .facts .code{display:block;font-size:2.6rem;font-weight:500;line-height:1;color:var(--rose);margin-bottom:.15em}
+.facts .plane{width:.6em;height:.6em;fill:currentColor;vertical-align:.1em;transform:rotate(45deg)}  /* nose up and right, like it's taking off */
 @media (max-width:600px){.facts > div{grid-template-columns:1fr;row-gap:.3em}}
 
 /* TRAVEL: budget — flight fares per city, then the calculator */
@@ -253,6 +254,10 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
 .fares{list-style:none}
 .fares li{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .fares span{color:var(--muted)}
+.rooms{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:20px;margin-top:1.2em}
+.rooms img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin-bottom:.5em}
+.rooms b{display:block;font-weight:500;color:var(--tomato)}
+.rooms span{color:var(--muted)}
 .nw{white-space:nowrap}  /* keep "$217–$322" from splitting across lines */
 
 /* TRAVEL: budget calculator (budget.js) */
@@ -276,6 +281,7 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
 }
 .calc-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:12px 24px;
   border-top:1px solid var(--line);padding-top:1.1em;margin-top:.4em}
+.calc .big{margin:0}  /* side by side: no ".page p + p" gap on the second total */
 .calc .big span{display:block;font-family:"Jost",var(--sans);font-size:.75rem;font-weight:500;text-transform:uppercase;
   letter-spacing:.12em;color:var(--muted)}
 .calc .big strong{font-size:2.2rem;font-weight:600;line-height:1.2;color:var(--rose)}

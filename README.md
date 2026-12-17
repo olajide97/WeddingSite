@@ -33,6 +33,7 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | `supabase/setup.sql` | — | Database setup for the RSVPs (tables, security, functions, views); safe to re-run. |
 | `tests/` | — | Checks for the RSVP database (`tests/sql/`), the RSVP page (`rsvp_browser_test.py`) and the travel budget calculator (`travel_budget_test.py`). Not used by the site. |
 | `images/cover.jpg` | — | Home page cover photo (resized to 2400px wide, ~1.1 MB). |
+| `images/room-*.jpg` | — | The two room-block rooms on the Travel page, taken from the hotel's group quote. |
 | `fonts/Splatink.otf` | — | Script font for the names on the home cover and the page names on the other pages. |
 
 ## Home page cover
