@@ -51,9 +51,20 @@ begin
     'email', 'a@b.co', 'shirt_size', 'S', 'plus_one_shirt_size', 'L', 'dietary', '  Nut allergy  ',
     'fun_question', q, 'fun_answer', 'Golden'));
   assert (select count(*) from public.guest_details where guest_id = t10) = 3, 'a dietary change adds a row';
-  assert (public.get_invite('ZZT010')->'details'->>'dietary') = 'Nut allergy', 'get_invite returns dietary, trimmed';
+  -- Dietary needs can be health details: like phone and email, the page only learns that one is saved
+  assert not (public.get_invite('ZZT010')->'details') ? 'dietary', 'get_invite never returns dietary text';
+  assert (public.get_invite('ZZT010')->'details'->>'has_dietary')::boolean, 'get_invite says dietary is saved';
   assert exists (select 1 from public.current_guest_details where guest_id = t10 and dietary = 'Nut allergy'),
-    'dietary shows in current_guest_details';
+    'dietary shows in current_guest_details, trimmed';
+  perform public.submit_rsvp('ZZT010', r_yes_plus, jsonb_build_object(
+    'email', 'a@b.co', 'shirt_size', 'S', 'plus_one_shirt_size', 'L', 'dietary', '',
+    'fun_question', q, 'fun_answer', 'Golden'));
+  assert (select count(*) from public.guest_details where guest_id = t10) = 3, 'blank dietary keeps the saved one';
+  perform public.submit_rsvp('ZZT010', r_yes_plus, jsonb_build_object(
+    'email', 'a@b.co', 'shirt_size', 'S', 'plus_one_shirt_size', 'L', 'dietary', 'Vegan',
+    'fun_question', q, 'fun_answer', 'Golden'));
+  assert exists (select 1 from public.current_guest_details where guest_id = t10 and dietary = 'Vegan'),
+    'typing a new dietary answer replaces it';
 
   -- Rejected sends
 

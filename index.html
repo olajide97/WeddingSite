@@ -55,8 +55,8 @@
   </footer>
 
   <script>
-    // Countdown — wedding date (YYYY-MM-DDTHH:MM:SS)
-    var WEDDING_DATE = new Date("2027-10-13T15:00:00");
+    // Countdown — wedding date in Puerto Rico time (UTC-4 all year), so every visitor's clock agrees
+    var WEDDING_DATE = new Date("2027-10-13T15:00:00-04:00");
     function tick(){
       var now = new Date(), diff = WEDDING_DATE - now, el = document.getElementById("countdown");
       if(!el) return;

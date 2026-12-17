@@ -267,7 +267,11 @@ function fillDetails(d) {
   $('leave').value = d.departure_date || '';
   $('shirt-size').value = d.shirt_size || '';
   $('plus-shirt-size').value = d.plus_one_shirt_size || '';
-  $('dietary').value = d.dietary || '';
+  // like phone and email, a saved answer never comes back (it can be health details)
+  $('dietary').value = '';
+  $('dietary').placeholder = d.has_dietary
+    ? 'Saved. Leave blank to keep it, or type a new answer.'
+    : 'e.g. vegetarian, nut allergy';
   // an answer given under different wording belongs to a different question
   $('fun-answer').value = d.fun_question === FUN_QUESTION ? d.fun_answer || '' : '';
 }
@@ -383,6 +387,8 @@ async function submit() {
     ...details,
     phone: undefined,
     email: undefined,
+    dietary: undefined,
+    has_dietary: Boolean(details.dietary || saved.has_dietary),
     phone_hint: details.phone ? maskPhone(details.phone) : saved.phone_hint || null,
     email_hint: details.email ? maskEmail(details.email) : saved.email_hint || null,
   };

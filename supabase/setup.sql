@@ -526,8 +526,9 @@ alter table public.guests add constraint guests_couple_complete
 
 -- get_invite: also returns the guest's current details ('details', or null).
 -- Phone and email are never returned in full, since anyone who knows a guest's name
--- can open their invite: only hints ('•••• 1234', 'j•••@example.com'). A blank phone or
--- email box on send keeps the saved value (see submit_rsvp).
+-- can open their invite: only hints ('•••• 1234', 'j•••@example.com'). Dietary needs
+-- (possibly health details) come back only as has_dietary. A blank phone, email or
+-- dietary box on send keeps the saved value (see submit_rsvp).
 create or replace function public.get_invite(p_code text)
 returns jsonb
 language plpgsql
@@ -581,7 +582,7 @@ begin
                'departure_date', d.departure_date,
                'shirt_size', d.shirt_size,
                'plus_one_shirt_size', d.plus_one_shirt_size,
-               'dietary', d.dietary,
+               'has_dietary', d.dietary is not null,   -- can be health details: never the text
                'fun_question', d.fun_question,
                'fun_answer', d.fun_answer)
       from public.guest_details d
@@ -595,7 +596,7 @@ $$;
 -- submit_rsvp now saves the event answers and the guest details together.
 -- p_details keys: phone, email, arrival_date, departure_date, shirt_size,
 -- plus_one_shirt_size, dietary, fun_question, fun_answer (empty strings count as blank).
--- A blank phone or email keeps the saved one (the page only ever sees hints of them).
+-- A blank phone, email or dietary keeps the saved one (the page never sees them in full).
 -- Returns how many rows were added across rsvps and guest_details, or -1 for an
 -- unknown code. Unknown codes count toward the lookup limit, so this can't be used
 -- to guess codes; they return -1 instead of raising so the miss row is kept.
@@ -629,6 +630,7 @@ declare
   v_bringing   boolean;
   v_old_phone  text;
   v_old_email  text;
+  v_old_diet   text;
 begin
   perform private.check_rate();
 
@@ -649,13 +651,14 @@ begin
   if v_phone is not null and char_length(regexp_replace(v_phone, '\D', '', 'g')) < 7 then
     raise exception 'Invalid phone';
   end if;
-  select d.phone, d.email into v_old_phone, v_old_email
+  select d.phone, d.email, d.dietary into v_old_phone, v_old_email, v_old_diet
   from public.guest_details d
   where d.guest_id = g.id
   order by d.created_at desc, d.id desc
   limit 1;
-  v_phone := coalesce(v_phone, v_old_phone);
-  v_email := coalesce(v_email, v_old_email);
+  v_phone   := coalesce(v_phone, v_old_phone);
+  v_email   := coalesce(v_email, v_old_email);
+  v_dietary := coalesce(v_dietary, v_old_diet);
   if v_phone is null and v_email is null then
     raise exception 'Phone or email required';
   end if;
