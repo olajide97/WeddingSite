@@ -109,7 +109,7 @@ with sync_playwright() as p:
     names = [cards.nth(i).locator(".ev-name").text_content() for i in range(cards.count())]
     dates = [cards.nth(i).locator(".ev-date").text_content() for i in range(cards.count())]
     check("events in site order with site dates",
-          names == ["Welcome Party", "Wedding Day", "Beach Day", "Friday Event"]
+          names == ["Welcome Party", "Wedding Day", "Beach Day", "Optional activity"]
           and dates[1] == "Wednesday, Oct 13" and dates[2] == "Thursday, Oct 14", f"{names} {dates}")
     check("shirt sizes hidden until an event is accepted",
           page.locator("#shirts").count() == 1 and not page.is_visible("#shirts"))

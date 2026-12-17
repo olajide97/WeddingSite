@@ -203,7 +203,8 @@ Items currently reading "To be announced / coming soon" can be edited directly i
 the relevant `.html` file — venues/times/dress code and each celebration day in
 `details.html`, travel specifics in `travel.html`, and answers in `faqs.html`.
 Event names and dates on the RSVP form come from the `events` table in Supabase,
-so rename the Friday event there once it's set.
+so a renamed event must be changed there too, e.g.
+`update public.events set name = 'Optional activity' where id = 'friday';`
 
 ## Deploy
 
