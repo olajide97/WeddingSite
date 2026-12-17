@@ -21,7 +21,7 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | File | Tab | Notes |
 |------|-----|-------|
 | `index.html` | **Home** | Full-screen photo cover with the tabs across the top, then welcome + live countdown. |
-| `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. |
+| `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. The dropdowns are switched off for now (the `closed` class in `details.html` says how to turn them back on). |
 | `travel.html` | **Travel** | Flights (SJU), where to stay, with the room block rates, a travel budget with a calculator, and a link to ideas for things to do. |
 | `faqs.html` | **FAQs** | Expandable Q&A. |
 | `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes and a song. Saves to Supabase. |
@@ -58,9 +58,11 @@ Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body 
   the page name in **Splatink**, and one line under it in italic Cormorant.
 - **Body:** one reading column on the custard background, in Cormorant Garamond.
 - **Details:** one solid colored tab per day (Rose, Orange, Tomato, Olive), then an RSVP button.
-  - **Tab:** photo spot (dashed square), weekday and event, date, "+". Click to open. The
-    wedding day starts open. For a photo, put it in `images/events/` and put
-    `<img src="images/events/NAME.jpg" alt="...">` inside that day's `<span class="thumb"></span>`.
+  - **Tab:** picture spot, weekday and event, date, "+". Click to open (switched off for now,
+    see `closed` in `details.html`). Each day's picture is in `images/events/` and sits in that
+    day's `<span class="thumb">` as `<img class="sketch" src="images/events/NAME.jpg" alt="...">`.
+    `class="sketch"` makes a white background take the tab's color, for drawings; leave it off
+    for real photos. An empty spot shows a dashed square.
   - **Inside each tab:** time and venue (placeholders have class `tba`; remove it once real),
     description, **Timeline of the day** (one `<li>` per moment; replace "Time to come"), and
     **Outfit inspiration** (put photos in `images/inspo/` and add `<img>`s inside that day's
