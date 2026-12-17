@@ -77,6 +77,16 @@ with sync_playwright() as p:
           and pg.evaluate("document.querySelectorAll('.music').length") == 1)
     check('no page errors', not errors, '; '.join(errors))
 
+    # A link low on the page (Details' RSVP button) must open the new page at its top at once
+    # (html is smooth-scrolled, so a plain scrollTo glides up in view).
+    nav(pg, 'details.html')
+    btn = pg.locator('main a.btn[href="rsvp.html"]')
+    btn.scroll_into_view_if_needed(); pg.wait_for_timeout(800)
+    btn.click()
+    pg.wait_for_selector('#lookup')
+    y = pg.evaluate('scrollY')
+    check('swap opens the new page at its top', y == 0, f'scrollY {y}')
+
     # Phone: scrolled to the bottom, the footer's last line ends above the fixed music box.
     GAP = """() => { scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });  // html is smooth-scrolled
       const ps = document.querySelectorAll('footer p');

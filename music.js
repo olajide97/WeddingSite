@@ -33,7 +33,7 @@ async function go(href, push) {
   } catch { location.href = url; return; }   // fall back to a normal page load
   const doc = new DOMParser().parseFromString(html, 'text/html');
   // Bring the new page's stylesheets (rsvp.css, its font set) and wait for them,
-  // so the page never shows unstyled; drop the old page's after the swap.
+  // so the page never shows unstyled; drop the old page's as the body is swapped.
   const sheets = (d) => [...d.head.querySelectorAll('link[rel=stylesheet]')];
   const want = sheets(doc).map((l) => new URL(l.getAttribute('href'), url).href);
   const have = sheets(document);
@@ -58,7 +58,8 @@ async function go(href, push) {
     old.replaceWith(s);
   }
   const target = url.hash && document.getElementById(url.hash.slice(1));
-  if (target) target.scrollIntoView(); else scrollTo(0, 0);
+  // 'instant': html is smooth-scrolled, which would glide the new page up in view
+  if (target) target.scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: 0, behavior: 'instant' });
   const h1 = document.querySelector('h1');   // tell screen readers the page changed
   if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
 }
