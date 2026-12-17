@@ -253,7 +253,7 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
 .fares{list-style:none}
 .fares li{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .fares span{color:var(--muted)}
-.nw{white-space:nowrap}  /* keep "$435–$750" from splitting across lines */
+.nw{white-space:nowrap}  /* keep "$217–$322" from splitting across lines */
 
 /* TRAVEL: budget calculator (budget.js) */
 .calc{margin:2.4em 0 1.6em;padding:clamp(20px,4vw,32px);border:1px solid var(--line);border-radius:12px;background:#FFFBEF}

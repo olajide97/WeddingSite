@@ -64,7 +64,7 @@ Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body 
     description, **Timeline of the day** (one `<li>` per moment; replace "Time to come"), and
     **Outfit inspiration** (put photos in `images/inspo/` and add `<img>`s inside that day's
     `<div class="inspo"></div>`; the "coming soon" line hides itself once a photo is in).
-- **Travel:** the facts as a two-column list (Fly into, Passports, Getting around, Where to stay).
+- **Travel:** the facts as a two-column list (Fly into, Passports, Where to stay).
 - **RSVP:** the name-search form described in [RSVPs (Supabase)](#rsvps-supabase).
 
 ## Fonts
