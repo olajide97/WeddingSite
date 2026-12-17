@@ -195,6 +195,7 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
 .events .thumb{grid-area:thumb;width:72px;height:72px;border-radius:10px;border:2px dashed currentColor;opacity:.55}
 .events .thumb:has(img){border:0;opacity:1}
 .events .thumb img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.events .thumb img.sketch{mix-blend-mode:multiply}  /* white paper takes the tab's color; for drawings, not photos */
 .events .title{grid-area:title;display:flex;flex-direction:column;min-width:0}
 .events .day{font-family:"Jost",var(--sans);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:500;opacity:.85}
 .events .ev{font-size:clamp(1.45rem,2.6vw,1.75rem);font-weight:500;line-height:1.2}

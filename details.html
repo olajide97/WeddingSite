@@ -26,7 +26,7 @@
       <a href="rsvp.html">RSVP</a>
     </nav>
     <h1>Details</h1>
-    <p class="sub">Four days in San Juan, October 12 to 15, 2027</p>
+    <p class="sub">San Juan, October 12 to 17, 2027</p>
   </header>
 
   <main class="page">
@@ -34,10 +34,11 @@
          Click a tab to open it. Inside each: time and venue, description,
          Timeline of the day, and Outfit inspiration.
 
-         PHOTO in a tab: put the file in images/events/ and put an <img> inside
-         that day's empty thumb, e.g.
-           <span class="thumb"><img src="images/events/welcome.jpg" alt="Welcome party" /></span>
-         Until then the thumb shows a dashed square.
+         PICTURE in a tab: put the file in images/events/ and set the <img> inside
+         that day's thumb, e.g.
+           <span class="thumb"><img class="sketch" src="images/events/welcome.jpg" alt="Welcome party" /></span>
+         class="sketch" makes a white background take the tab's color (for drawings);
+         leave it off for real photos. An empty thumb shows a dashed square.
 
          TIMELINE: one <li> per moment; replace "Time to come" with the time.
          OUTFIT INSPIRATION: put photos in images/inspo/ and add <img>s inside that
@@ -51,7 +52,7 @@
 
       <details>
         <summary tabindex="-1">
-          <span class="thumb"></span>
+          <span class="thumb"><img class="sketch" src="images/events/welcome.jpg" alt="Sketch of two cocktails with lime and pineapple, and a red hibiscus flower" /></span>
           <span class="title"><span class="day">Tuesday</span><span class="ev">Welcome party</span></span>
           <span class="date">Oct 12</span><span class="chev" aria-hidden="true">+</span>
         </summary>
@@ -70,7 +71,7 @@
 
       <details>
         <summary tabindex="-1">
-          <span class="thumb"></span>
+          <span class="thumb"><img class="sketch" src="images/events/wedding.jpg" alt="Sketch of the wedding venue: a Spanish-style courtyard with twin staircases" /></span>
           <span class="title"><span class="day">Wednesday</span><span class="ev">Wedding day</span></span>
           <span class="date">Oct 13</span><span class="chev" aria-hidden="true">+</span>
         </summary>
@@ -92,7 +93,7 @@
 
       <details>
         <summary tabindex="-1">
-          <span class="thumb"></span>
+          <span class="thumb"><img class="sketch" src="images/events/beach.jpg" alt="Sketch of a palm tree with a coconut drink, a straw beach bag and hibiscus flowers" /></span>
           <span class="title"><span class="day">Thursday</span><span class="ev">Beach day</span></span>
           <span class="date">Oct 14</span><span class="chev" aria-hidden="true">+</span>
         </summary>
@@ -111,7 +112,7 @@
 
       <details>
         <summary tabindex="-1">
-          <span class="thumb"></span>
+          <span class="thumb"><img class="sketch" src="images/events/optional.jpg" alt="Sketch of an Old San Juan street: balconies with plants, a cobblestone lane and the sea at the end" /></span>
           <span class="title"><span class="day">Friday</span><span class="ev">Optional activity</span></span>
           <span class="date">Oct 15</span><span class="chev" aria-hidden="true">+</span>
         </summary>

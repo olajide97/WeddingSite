@@ -58,9 +58,11 @@ Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body 
   the page name in **Splatink**, and one line under it in italic Cormorant.
 - **Body:** one reading column on the custard background, in Cormorant Garamond.
 - **Details:** one solid colored tab per day (Rose, Orange, Tomato, Olive), then an RSVP button.
-  - **Tab:** photo spot (dashed square), weekday and event, date, "+". Click to open. The
-    wedding day starts open. For a photo, put it in `images/events/` and put
-    `<img src="images/events/NAME.jpg" alt="...">` inside that day's `<span class="thumb"></span>`.
+  - **Tab:** picture spot, weekday and event, date, "+". Click to open (switched off for now,
+    see `closed` in `details.html`). Each day's picture is in `images/events/` and sits in that
+    day's `<span class="thumb">` as `<img class="sketch" src="images/events/NAME.jpg" alt="...">`.
+    `class="sketch"` makes a white background take the tab's color, for drawings; leave it off
+    for real photos. An empty spot shows a dashed square.
   - **Inside each tab:** time and venue (placeholders have class `tba`; remove it once real),
     description, **Timeline of the day** (one `<li>` per moment; replace "Time to come"), and
     **Outfit inspiration** (put photos in `images/inspo/` and add `<img>`s inside that day's
