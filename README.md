@@ -102,7 +102,7 @@ Body text uses a deep shade of Tomato Jam (`#4A1A1F`) so paragraphs stay readabl
 
 Guests type their full name and confirm "Is this you?". Name search is the only way
 in: the invite code is used behind the scenes and never typed or shown. Then they
-answer **each event separately** (Welcome Party, Wedding Day, Beach Day, Friday), add
+answer **each event separately** (Welcome Party, Wedding Day, Beach Day, Optional activity), add
 a plus one per event if allowed, and fill in how to reach them, their trip dates,
 shirt sizes and the fun question.
 
