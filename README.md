@@ -29,9 +29,10 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | `styles.css` | — | Shared styles for every page. |
 | `rsvp.css` | — | Styles for the RSVP form (loaded only by `rsvp.html`). |
 | `rsvp.js` | — | RSVP form logic; talks to Supabase. Project URL and publishable key at the top. |
+| `music.js` | — | Background music on every page; see [Background music](#background-music). |
 | `budget.js` | — | Travel page budget calculator. All its estimates (room rates, airfare, daily spending) are at the top. |
 | `supabase/setup.sql` | — | Database setup for the RSVPs (tables, security, functions, views); safe to re-run. |
-| `tests/` | — | Checks for the RSVP database (`tests/sql/`), the RSVP page (`rsvp_browser_test.py`) and the travel budget calculator (`travel_budget_test.py`). Not used by the site. |
+| `tests/` | — | Checks for the RSVP database (`tests/sql/`), the RSVP page (`rsvp_browser_test.py`), the travel budget calculator (`travel_budget_test.py`) and the background music (`music_test.py`). Not used by the site. |
 | `images/cover.jpg` | — | Home page cover photo (resized to 2400px wide, ~1.1 MB). |
 | `images/room-*.jpg` | — | The two room-block rooms on the Travel page, taken from the hotel's group quote. |
 | `fonts/Splatink.otf` | — | Script font for the names on the home cover and the page names on the other pages. |
@@ -69,6 +70,19 @@ Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body 
     `<div class="inspo"></div>`; the "coming soon" line hides itself once a photo is in).
 - **Travel:** the facts as a two-column list (Fly into, Passports, Where to stay).
 - **RSVP:** the name-search form described in [RSVPs (Supabase)](#rsvps-supabase).
+
+## Background music
+
+Every page has a "Play our song" button in the bottom-right corner. It opens a small YouTube
+player (YouTube requires it to stay visible and at least 200x200). While the song plays,
+links to the site's own pages swap the page in place instead of loading a new one, so the
+music keeps going. "Stop music" closes the player, and links then load pages normally.
+
+- **Change the song:** set `VIDEO` (the id after `youtube.com/watch?v=`) at the top of
+  `music.js`. `start=40` in the player link starts it 40 seconds in; replays start at 0:00.
+- **Testing:** record-label music won't play when the site is opened from `localhost` or
+  `127.0.0.1`. Check it on the live site. `tests/music_test.py` maps a test hostname to the
+  local server instead.
 
 ## Fonts
 

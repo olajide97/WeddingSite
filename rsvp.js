@@ -439,6 +439,7 @@ lookupForm.addEventListener('submit', (e) => { e.preventDefault(); findByName($(
 answersForm.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
 
 document.addEventListener('click', (e) => {
+  if (!lookupForm.isConnected) return;   // an old copy after music.js swapped the page
   const action = e.target.closest('[data-action]')?.dataset.action;
   if (action === 'restart' || action === 'confirm-no') {
     backToSearch();
