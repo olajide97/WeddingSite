@@ -281,12 +281,13 @@ revoke all on public.current_rsvps, public.event_headcount, public.daily_rsvp_ac
 -- ---------- Starting data ----------
 
 -- Same days as the Details page: Tue Oct 12 welcome party, Wed Oct 13 wedding,
--- Thu Oct 14 beach day, Fri Oct 15 (event to be announced).
+-- Thu Oct 14 beach day, Fri Oct 15 optional activity.
+-- Existing rows are kept as they are; to rename one later, run an update on public.events.
 insert into public.events (id, name, event_date, sort_order) values
-  ('welcome-party', 'Welcome Party', '2027-10-12', 1),
-  ('wedding-day',   'Wedding Day',   '2027-10-13', 2),
-  ('beach-day',     'Beach Day',     '2027-10-14', 3),
-  ('friday',        'Friday Event',  '2027-10-15', 4)    -- rename once the Friday event is set
+  ('welcome-party', 'Welcome Party',     '2027-10-12', 1),
+  ('wedding-day',   'Wedding Day',       '2027-10-13', 2),
+  ('beach-day',     'Beach Day',         '2027-10-14', 3),
+  ('friday',        'Optional activity', '2027-10-15', 4)
 on conflict (id) do nothing;
 
 -- A test guest so you can try the form right away (code TEST01). Delete it later:

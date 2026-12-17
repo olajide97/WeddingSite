@@ -205,8 +205,8 @@ function renderEvents() {
         el('span', { class: 'ev-name' }, ev.name),
         el('span', { class: 'ev-date' }, formatDate(ev.date))),
       el('div', { class: 'choice' },
-        el('label', {}, yes, 'Joyfully accepts'),
-        el('label', {}, no, 'Regretfully declines')));
+        el('label', {}, yes, 'You already know, yes'),
+        el('label', {}, no, 'Nah')));
 
     if (invite.plus_one_allowed) {
       // a couple's partner is ticked unless they saved "attending without the partner"

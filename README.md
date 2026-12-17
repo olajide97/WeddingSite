@@ -22,7 +22,7 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 |------|-----|-------|
 | `index.html` | **Home** | Full-screen photo cover with the tabs across the top, then welcome + live countdown. |
 | `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. |
-| `travel.html` | **Travel** | Flights (SJU), getting around, where to stay, and a travel budget with a calculator. |
+| `travel.html` | **Travel** | Flights (SJU), where to stay, with the room block rates, a travel budget with a calculator, and a link to ideas for things to do. |
 | `faqs.html` | **FAQs** | Expandable Q&A. |
 | `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes and a song. Saves to Supabase. |
 | `story.html` | *(hidden)* | "Our Story" — built but **not linked in the nav yet**. |
@@ -33,6 +33,7 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | `supabase/setup.sql` | — | Database setup for the RSVPs (tables, security, functions, views); safe to re-run. |
 | `tests/` | — | Checks for the RSVP database (`tests/sql/`), the RSVP page (`rsvp_browser_test.py`) and the travel budget calculator (`travel_budget_test.py`). Not used by the site. |
 | `images/cover.jpg` | — | Home page cover photo (resized to 2400px wide, ~1.1 MB). |
+| `images/room-*.jpg` | — | The two room-block rooms on the Travel page, taken from the hotel's group quote. |
 | `fonts/Splatink.otf` | — | Script font for the names on the home cover and the page names on the other pages. |
 
 ## Home page cover
@@ -64,7 +65,7 @@ Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body 
     description, **Timeline of the day** (one `<li>` per moment; replace "Time to come"), and
     **Outfit inspiration** (put photos in `images/inspo/` and add `<img>`s inside that day's
     `<div class="inspo"></div>`; the "coming soon" line hides itself once a photo is in).
-- **Travel:** the facts as a two-column list (Fly into, Passports, Getting around, Where to stay).
+- **Travel:** the facts as a two-column list (Fly into, Passports, Where to stay).
 - **RSVP:** the name-search form described in [RSVPs (Supabase)](#rsvps-supabase).
 
 ## Fonts
@@ -101,7 +102,7 @@ Body text uses a deep shade of Tomato Jam (`#4A1A1F`) so paragraphs stay readabl
 
 Guests type their full name and confirm "Is this you?". Name search is the only way
 in: the invite code is used behind the scenes and never typed or shown. Then they
-answer **each event separately** (Welcome Party, Wedding Day, Beach Day, Friday), add
+answer **each event separately** (Welcome Party, Wedding Day, Beach Day, Optional activity), add
 a plus one per event if allowed, and fill in how to reach them, their trip dates,
 shirt sizes and the fun question.
 
@@ -202,7 +203,8 @@ Items currently reading "To be announced / coming soon" can be edited directly i
 the relevant `.html` file — venues/times/dress code and each celebration day in
 `details.html`, travel specifics in `travel.html`, and answers in `faqs.html`.
 Event names and dates on the RSVP form come from the `events` table in Supabase,
-so rename the Friday event there once it's set.
+so a renamed event must be changed there too, e.g.
+`update public.events set name = 'Optional activity' where id = 'friday';`
 
 ## Deploy
 
