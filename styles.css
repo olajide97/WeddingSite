@@ -161,7 +161,7 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
 .pagehead .cover-nav a{color:var(--custard);text-decoration:none}
 .pagehead .cover-nav a[aria-current="page"]::after{left:calc(50% - 20px);width:40px}
 .pagehead h1{font-family:"Splatink",cursive;font-weight:400;font-size:clamp(3.4rem,10vw,7.5rem);
-  line-height:1;letter-spacing:.015em;font-variant-ligatures:none;
+  line-height:1;letter-spacing:.015em;word-spacing:.6em;font-variant-ligatures:none;  /* Splatink's space is very narrow */
   font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0,"rlig" 0;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .pagehead .sub{font-style:italic;font-size:clamp(1.15rem,2.1vw,1.5rem);line-height:1.4;margin-top:.5em;
   max-width:40ch;text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 16px rgba(0,0,0,.35)}
@@ -186,6 +186,9 @@ nav a.active{color:var(--tomato);border-bottom:2px solid var(--orange)}
   align-items:center;column-gap:18px;padding:14px 22px 14px 16px;cursor:pointer;list-style:none;
   transition:background-color .2s ease}
 .events summary::-webkit-details-marker{display:none}
+/* dropdowns off until the days are filled in (details.html "closed") */
+.events.closed summary{pointer-events:none;cursor:default}
+.events.closed .chev,.events.closed .event-body{display:none}
 .events summary:hover{background:rgba(255,255,255,.08)}
 .inner .events summary:focus-visible{outline:2px solid currentColor;outline-offset:-5px;border-radius:12px}
 /* Photo spot: dashed square until an <img> is put inside */

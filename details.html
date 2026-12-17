@@ -44,10 +44,13 @@
          day's <div class="inspo"></div> (keep nothing, not even spaces, between the
          tags until then). The "coming soon" line hides itself once a photo is in.
          Remove the "tba" class from a time once it's real. -->
-    <div class="events">
+    <!-- "closed" turns the dropdowns off until the days are filled in. To turn them back on:
+         remove "closed" here, remove tabindex="-1" from each summary, and put "open" back on
+         Wednesday's <details> if it should start open. -->
+    <div class="events closed">
 
       <details>
-        <summary>
+        <summary tabindex="-1">
           <span class="thumb"></span>
           <span class="title"><span class="day">Tuesday</span><span class="ev">Welcome party</span></span>
           <span class="date">Oct 12</span><span class="chev" aria-hidden="true">+</span>
@@ -65,8 +68,8 @@
         </div>
       </details>
 
-      <details open>
-        <summary>
+      <details>
+        <summary tabindex="-1">
           <span class="thumb"></span>
           <span class="title"><span class="day">Wednesday</span><span class="ev">Wedding day</span></span>
           <span class="date">Oct 13</span><span class="chev" aria-hidden="true">+</span>
@@ -88,7 +91,7 @@
       </details>
 
       <details>
-        <summary>
+        <summary tabindex="-1">
           <span class="thumb"></span>
           <span class="title"><span class="day">Thursday</span><span class="ev">Beach day</span></span>
           <span class="date">Oct 14</span><span class="chev" aria-hidden="true">+</span>
@@ -107,7 +110,7 @@
       </details>
 
       <details>
-        <summary>
+        <summary tabindex="-1">
           <span class="thumb"></span>
           <span class="title"><span class="day">Friday</span><span class="ev">Optional activity</span></span>
           <span class="date">Oct 15</span><span class="chev" aria-hidden="true">+</span>
