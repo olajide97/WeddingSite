@@ -267,6 +267,7 @@ function fillDetails(d) {
   $('leave').value = d.departure_date || '';
   $('shirt-size').value = d.shirt_size || '';
   $('plus-shirt-size').value = d.plus_one_shirt_size || '';
+  $('dietary').value = d.dietary || '';
   // an answer given under different wording belongs to a different question
   $('fun-answer').value = d.fun_question === FUN_QUESTION ? d.fun_answer || '' : '';
 }
@@ -312,6 +313,7 @@ function collectDetails() {
       departure_date: leave.value || null,
       shirt_size: shirtsShown ? $('shirt-size').value || null : null,
       plus_one_shirt_size: plusShown ? $('plus-shirt-size').value || null : null,
+      dietary: $('dietary').value.trim() || null,
       fun_question: FUN_QUESTION,
       fun_answer: $('fun-answer').value.trim() || null,
     },
@@ -420,6 +422,7 @@ function showSummary(responses, details) {
                    details.plus_one_shirt_size && `Plus one: ${details.plus_one_shirt_size}`];
     row('Shirt size', sizes.filter(Boolean).join(', '));
   }
+  if (details.dietary) row('Dietary needs', details.dietary);
   if (details.fun_answer) row('Song', details.fun_answer);
 
   setStatus('');
@@ -436,6 +439,7 @@ lookupForm.addEventListener('submit', (e) => { e.preventDefault(); findByName($(
 answersForm.addEventListener('submit', (e) => { e.preventDefault(); submit(); });
 
 document.addEventListener('click', (e) => {
+  if (!lookupForm.isConnected) return;   // an old copy after music.js swapped the page
   const action = e.target.closest('[data-action]')?.dataset.action;
   if (action === 'restart' || action === 'confirm-no') {
     backToSearch();

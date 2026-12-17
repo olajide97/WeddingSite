@@ -24,14 +24,15 @@ Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto 
 | `details.html` | **Details** | One colored dropdown tab per day (photo spot, timeline of the day, outfit inspiration), then an RSVP button. The dropdowns are switched off for now (the `closed` class in `details.html` says how to turn them back on). |
 | `travel.html` | **Travel** | Flights (SJU), where to stay, with the room block rates, a travel budget with a calculator, and a link to ideas for things to do. |
 | `faqs.html` | **FAQs** | Expandable Q&A. |
-| `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes and a song. Saves to Supabase. |
+| `rsvp.html` | **RSVP** | Find your invitation by full name, answer each event, add contact, trip dates, shirt sizes, dietary needs and a song. Saves to Supabase. |
 | `story.html` | *(hidden)* | "Our Story" — built but **not linked in the nav yet**. |
 | `styles.css` | — | Shared styles for every page. |
 | `rsvp.css` | — | Styles for the RSVP form (loaded only by `rsvp.html`). |
 | `rsvp.js` | — | RSVP form logic; talks to Supabase. Project URL and publishable key at the top. |
+| `music.js` | — | Background music on every page; see [Background music](#background-music). |
 | `budget.js` | — | Travel page budget calculator. All its estimates (room rates, airfare, daily spending) are at the top. |
 | `supabase/setup.sql` | — | Database setup for the RSVPs (tables, security, functions, views); safe to re-run. |
-| `tests/` | — | Checks for the RSVP database (`tests/sql/`), the RSVP page (`rsvp_browser_test.py`) and the travel budget calculator (`travel_budget_test.py`). Not used by the site. |
+| `tests/` | — | Checks for the RSVP database (`tests/sql/`), the RSVP page (`rsvp_browser_test.py`), the travel budget calculator (`travel_budget_test.py`) and the background music (`music_test.py`). Not used by the site. |
 | `images/cover.jpg` | — | Home page cover photo (resized to 2400px wide, ~1.1 MB). |
 | `images/room-*.jpg` | — | The two room-block rooms on the Travel page, taken from the hotel's group quote. |
 | `fonts/Splatink.otf` | — | Script font for the names on the home cover and the page names on the other pages. |
@@ -70,6 +71,19 @@ Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body 
 - **Travel:** the facts as a two-column list (Fly into, Passports, Where to stay).
 - **RSVP:** the name-search form described in [RSVPs (Supabase)](#rsvps-supabase).
 
+## Background music
+
+Every page has a "Play our song" button in the bottom-right corner. It opens a small YouTube
+player (YouTube requires it to stay visible and at least 200x200). While the song plays,
+links to the site's own pages swap the page in place instead of loading a new one, so the
+music keeps going. "Stop music" closes the player, and links then load pages normally.
+
+- **Change the song:** set `VIDEO` (the id after `youtube.com/watch?v=`) at the top of
+  `music.js`. `start=40` in the player link starts it 40 seconds in; replays start at 0:00.
+- **Testing:** record-label music won't play when the site is opened from `localhost` or
+  `127.0.0.1`. Check it on the live site. `tests/music_test.py` maps a test hostname to the
+  local server instead.
+
 ## Fonts
 
 | Font | Used for | Source |
@@ -106,7 +120,7 @@ Guests type their full name and confirm "Is this you?". Name search is the only 
 in: the invite code is used behind the scenes and never typed or shown. Then they
 answer **each event separately** (Welcome Party, Wedding Day, Beach Day, Optional activity), add
 a plus one per event if allowed, and fill in how to reach them, their trip dates,
-shirt sizes and the fun question.
+shirt sizes, dietary needs or allergies, and the fun question.
 
 **Name search:** the name must match one guest exactly, ignoring case, accents,
 punctuation and extra spaces (hyphens, tabs and non-breaking spaces count as spaces), with at least two words
@@ -168,7 +182,7 @@ only shows in the box if the wording still matches.
 | `event_headcount` | Per event: invited, attending, plus ones, total headcount, declined, no response |
 | `current_rsvps` | Every guest's current answer for each event, with plus-one names |
 | `daily_rsvp_activity` | Yes / no / plus-one responses per day per event (Central time) |
-| `current_guest_details` | Every guest's newest phone, email, trip dates, shirt sizes and song |
+| `current_guest_details` | Every guest's newest phone, email, trip dates, shirt sizes, song and dietary needs |
 | `island_by_day` | Per day in October 2027: guests and plus ones in Puerto Rico (only guests who gave both dates), with names |
 | `shirt_size_counts` | Shirts needed per size, guests and plus ones together |
 | `duplicate_guest_names` | Names that match more than one guest. Those guests can't find themselves; make each name unique until this is empty |

@@ -47,6 +47,13 @@ begin
   assert (select count(*) from public.guest_details where guest_id = t10) = 2, 'a change adds a row';
   assert (public.get_invite('ZZT010')->'details'->>'shirt_size') = 'S', 'get_invite returns newest details';
   assert (public.get_invite('ZZT010')->'details'->>'fun_answer') = 'Golden', 'get_invite returns the song';
+  perform public.submit_rsvp('ZZT010', r_yes_plus, jsonb_build_object(
+    'email', 'a@b.co', 'shirt_size', 'S', 'plus_one_shirt_size', 'L', 'dietary', '  Nut allergy  ',
+    'fun_question', q, 'fun_answer', 'Golden'));
+  assert (select count(*) from public.guest_details where guest_id = t10) = 3, 'a dietary change adds a row';
+  assert (public.get_invite('ZZT010')->'details'->>'dietary') = 'Nut allergy', 'get_invite returns dietary, trimmed';
+  assert exists (select 1 from public.current_guest_details where guest_id = t10 and dietary = 'Nut allergy'),
+    'dietary shows in current_guest_details';
 
   -- Rejected sends
 

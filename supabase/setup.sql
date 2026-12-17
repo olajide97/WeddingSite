@@ -506,6 +506,10 @@ create table if not exists public.guest_details (
 create index if not exists guest_details_latest_idx
   on public.guest_details (guest_id, created_at desc, id desc);
 
+-- Dietary needs and allergies, for the guest and anyone coming with them
+alter table public.guest_details
+  add column if not exists dietary text check (char_length(dietary) <= 300);
+
 alter table public.guest_details enable row level security;
 revoke all on public.guest_details from anon, authenticated;
 revoke all on sequence public.guest_details_id_seq from anon, authenticated;
@@ -577,6 +581,7 @@ begin
                'departure_date', d.departure_date,
                'shirt_size', d.shirt_size,
                'plus_one_shirt_size', d.plus_one_shirt_size,
+               'dietary', d.dietary,
                'fun_question', d.fun_question,
                'fun_answer', d.fun_answer)
       from public.guest_details d
@@ -589,7 +594,7 @@ $$;
 
 -- submit_rsvp now saves the event answers and the guest details together.
 -- p_details keys: phone, email, arrival_date, departure_date, shirt_size,
--- plus_one_shirt_size, fun_question, fun_answer (empty strings count as blank).
+-- plus_one_shirt_size, dietary, fun_question, fun_answer (empty strings count as blank).
 -- A blank phone or email keeps the saved one (the page only ever sees hints of them).
 -- Returns how many rows were added across rsvps and guest_details, or -1 for an
 -- unknown code. Unknown codes count toward the lookup limit, so this can't be used
@@ -617,6 +622,7 @@ declare
   v_leave      date := nullif(btrim(dt->>'departure_date'), '')::date;
   v_size       text := nullif(btrim(dt->>'shirt_size'), '');
   v_plus_size  text := nullif(btrim(dt->>'plus_one_shirt_size'), '');
+  v_dietary    text := left(nullif(btrim(dt->>'dietary'), ''), 300);
   v_question   text := left(nullif(btrim(dt->>'fun_question'), ''), 300);
   v_answer     text := left(nullif(btrim(dt->>'fun_answer'), ''), 200);
   v_coming     boolean;
@@ -734,12 +740,13 @@ begin
       and last.departure_date is not distinct from v_leave
       and last.shirt_size is not distinct from v_size
       and last.plus_one_shirt_size is not distinct from v_plus_size
+      and last.dietary is not distinct from v_dietary
       and last.fun_question is not distinct from v_question
       and last.fun_answer is not distinct from v_answer
   ) then
     insert into public.guest_details (guest_id, phone, email, arrival_date, departure_date,
-                                      shirt_size, plus_one_shirt_size, fun_question, fun_answer)
-    values (g.id, v_phone, v_email, v_arrive, v_leave, v_size, v_plus_size, v_question, v_answer);
+                                      shirt_size, plus_one_shirt_size, dietary, fun_question, fun_answer)
+    values (g.id, v_phone, v_email, v_arrive, v_leave, v_size, v_plus_size, v_dietary, v_question, v_answer);
     added := added + 1;
   end if;
 
@@ -765,7 +772,8 @@ select distinct on (d.guest_id)
   d.fun_question,
   d.fun_answer,
   d.created_at         as updated_at,
-  d.guest_id
+  d.guest_id,
+  d.dietary            -- last: "create or replace view" can only add columns at the end
 from public.guest_details d
 join public.guests g on g.id = d.guest_id
 order by d.guest_id, d.created_at desc, d.id desc;

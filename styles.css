@@ -334,3 +334,12 @@ footer{text-align:center;padding:48px 24px;background:var(--tomato);color:var(--
   border-top:4px solid var(--orange)}
 footer .hearts{color:var(--custard);font-size:1.1rem}
 footer a{color:var(--custard);text-decoration:underline}
+
+/* Background music (music.js): fixed bottom-right; YouTube asks for a player of at least 200x200 */
+.music{position:fixed;right:12px;bottom:12px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.music iframe{width:200px;height:200px;border:0;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.music button{min-height:44px;padding:0 18px;border:0;border-radius:40px;background:var(--tomato);color:var(--custard);font:500 14px var(--sans);cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.music button:hover{background:var(--orange);color:var(--ink)}
+/* Let the footer scroll clear of the box: 12px offset + 44px button (+ 6px gap + 200px player), on a 48px footer pad */
+body:has(.music) footer{padding-bottom:68px}
+body:has(.music iframe) footer{padding-bottom:280px}
