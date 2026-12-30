@@ -3,7 +3,7 @@
 ## Setup
 
 - Python 3, for the local server and the browser tests.
-- Playwright for Python (`pip install playwright`) and Google Chrome installed on the
+- Playwright for Python (`pip install -r tests/requirements.txt`) and Google Chrome installed on the
   machine. The tests launch `channel='chrome'`, so `playwright install` isn't needed.
 - Supabase access (the dashboard's SQL Editor, or the Supabase MCP) is needed only for database work.
 
@@ -26,7 +26,9 @@ when you run the site locally.
 | Database | each `tests/sql/*.sql`, whole file, in the SQL Editor | **Yes**: changes are undone at the end | Each returns `result = ok` |
 
 Each browser test needs the local server running, prints `N/N passed`, and exits non-zero
-on any failure. See `tests/CLAUDE.md` for the traps.
+on any failure. `python tests/run_browser_tests.py` starts the server, runs the two tests
+that don't touch the database, and stops the server. Install the pinned Playwright with
+`pip install -r tests/requirements.txt`. See `tests/CLAUDE.md` for the traps.
 
 ## Deploy
 
@@ -41,15 +43,6 @@ are, with no Jekyll processing.
 
 Database changes don't deploy with the site. Apply them separately (`supabase/CLAUDE.md`).
 
-## Known traps
+## When something goes wrong
 
-- **YouTube on localhost:** label music won't play when the page comes from `localhost` or
-  `127.0.0.1` ("This video is unavailable"). Check the song on the live site, or map a
-  hostname the way `tests/music_test.py` does.
-- **Slow `rsvp.js`:** its supabase-js import from jsdelivr can take seconds. Wait for
-  `#fun-label` to have text before treating the RSVP page as ready.
-- **Smooth scrolling:** `html{scroll-behavior:smooth}` makes `scrollTo()` animate. Pass
-  `behavior:'instant'` when you measure positions or jump.
-- **Line endings:** git prints "LF will be replaced by CRLF" warnings on this Windows checkout. They're harmless.
-- **Shell:** the Bash tool's working directory sometimes resets to the parent folder, so use
-  absolute paths in scripts.
+See `docs/troubleshooting.md`.

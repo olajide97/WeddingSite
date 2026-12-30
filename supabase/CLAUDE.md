@@ -18,7 +18,7 @@ It is written so you can run it again safely (`if not exists`, `create or replac
   3. Before replacing a live function, compare its current body with the repo version.
   4. Check the change in a transaction that ends in an error, so everything is undone and no
      test data is left behind.
-  5. Update `README.md` and `docs/architecture.md` if the behaviour changed.
+  5. Update `README.md` and `ARCHITECTURE.md` if the behaviour changed.
 - **Security rules:**
   - `anon` and `authenticated` can only `execute` `find_invite_by_name`, `get_invite` and `submit_rsvp`.
   - Those three functions are `security definer` with `set search_path = ''`.

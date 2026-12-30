@@ -14,7 +14,7 @@ A multi-page static wedding website, live on GitHub Pages at
 https://olajide97.github.io/WeddingSite/ (published from `main`). No build step: it's
 plain HTML/CSS/JS. To try it on your computer, run `python -m http.server 8000 --bind 127.0.0.1`
 in this folder and open http://127.0.0.1:8000.
-For how it's built and how to work on it, see `docs/architecture.md` and `docs/development.md`.
+For how it's built and how to work on it, see `ARCHITECTURE.md` and `docs/development.md`.
 
 Personalized for **The Oloruntimilehins · October 13, 2027 · San Juan, Puerto Rico**.
 

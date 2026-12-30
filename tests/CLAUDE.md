@@ -17,6 +17,8 @@ Commands and what each test touches: see the table in `docs/development.md`. Ser
   - collect `check(name, ok, detail)` results;
   - print `PASS`/`FAIL` lines and `N/N passed`;
   - exit 1 on any failure.
+
+  A new test that doesn't touch the database also goes into `TESTS` in `run_browser_tests.py`.
 - `music_test.py` launches Chrome with `--host-resolver-rules=MAP wedding-test.example 127.0.0.1`
   and browses `http://wedding-test.example:<port>`, because YouTube refuses label music on localhost.
 - After an in-place swap, wait for real readiness, not a fixed sleep:

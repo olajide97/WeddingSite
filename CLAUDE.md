@@ -8,9 +8,8 @@ GitHub Pages (https://olajide97.github.io/WeddingSite/), published from `main` o
 ## Commands
 
 - Serve locally: `python -m http.server 8000 --bind 127.0.0.1` (repo root), then open http://127.0.0.1:8000
-- Browser tests (Playwright for Python and the installed Google Chrome), no database, safe to run:
-  - `python tests/travel_budget_test.py http://127.0.0.1:8000`
-  - `python tests/music_test.py http://127.0.0.1:8000`
+- Browser tests that don't touch the database: `python tests/run_browser_tests.py`
+  (starts its own server; Playwright for Python from `tests/requirements.txt` plus the installed Google Chrome).
 - `tests/rsvp_browser_test.py` and `tests/sql/*.sql` use the **live** database: read `tests/CLAUDE.md` first.
 
 ## Rules
@@ -20,20 +19,15 @@ GitHub Pages (https://olajide97.github.io/WeddingSite/), published from `main` o
 - `rsvp.js` holds the Supabase **publishable** key on purpose. Never add the secret / `service_role` key.
 - A database change goes in `supabase/setup.sql` and is also applied to the live project (`supabase/CLAUDE.md`).
 - Every page loads `music.js`, which can swap pages in place. Page scripts must keep working when
-  re-run (`docs/architecture.md`, "Page swaps").
+  re-run (`ARCHITECTURE.md`, "Page swaps").
 - Work on a branch and push. The owner merges PRs on GitHub, which publishes the site.
 - When behaviour the owner relies on changes, update the matching section of `README.md`.
-
-## Style
-
-- No frameworks, libraries or build tools. The only outside code is supabase-js, pinned in `rsvp.js`.
-- Colours and fonts come from the variables at the top of `styles.css`. Don't use raw hex values.
-- Comments say why, not what. Keep the owner's how-to notes (HTML comments in the pages) accurate.
-- Accessibility: every input has a visible label, keyboard focus stays visible, tap targets are at least 44px.
+- No frameworks, libraries, Node or build tools without the owner's approval. Comments say why, not what.
+  The HTML, CSS, JavaScript, accessibility and security rules in `.claude/rules/` load when you touch matching files.
 
 ## Where to look
 
 - `README.md`: the owner's manual (pages, editing content, fonts, colours, RSVP setup, reports).
-- `docs/architecture.md`: how the pages, scripts, music swaps and the RSVP data flow fit together.
-- `docs/development.md`: setup, tests, deploy, known traps.
+- `ARCHITECTURE.md`: how the pages, scripts, music swaps and the RSVP data flow fit together.
+- `docs/development.md`: setup, tests, deploy. `docs/troubleshooting.md`: known traps. `docs/decisions.md`: why things are built this way.
 - `supabase/CLAUDE.md` and `tests/CLAUDE.md`: these load when you work in those folders.
