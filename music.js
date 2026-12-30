@@ -2,7 +2,7 @@
 // While it plays, links to our own pages swap the page in place instead of loading
 // a new page, so the player is never torn down. Stop the music and links work normally.
 const VIDEO = '2HbXMlCMwmY';   // BAILE INoLVIDABLE instrumental (REY ACAPELLAS). YouTube blocks label music on localhost/127.0.0.1, so test on the real site.
-const PLAY = '♫ Play our song';
+const PLAY = 'Click for a surprise';
 
 const box = document.createElement('div');
 box.className = 'music';

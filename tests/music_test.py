@@ -57,8 +57,12 @@ with sync_playwright() as p:
     pg = br.new_page()
     pg.on('pageerror', lambda e: errors.append(e.stack or str(e)))
     pg.goto(BASE + 'index.html')
+    label = pg.evaluate("document.querySelector('.music button').textContent")
+    check('button says Click for a surprise', label == 'Click for a surprise', label)
     pg.click('.music button')
     pg.wait_for_selector('.music iframe')
+    size = pg.evaluate("(f => [f.clientWidth, f.clientHeight])(document.querySelector('.music iframe'))")
+    check('video area at least 200x200 inside the frame', min(size) >= 200, size)  # YouTube's minimum
     pg.evaluate("document.querySelector('.music iframe').dataset.mark = 'same'")
 
     nav(pg, 'rsvp.html')

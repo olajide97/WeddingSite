@@ -35,7 +35,7 @@ copy of the `<head>`, the tab bar and the footer. Changing the tab bar (for exam
 
 ## Page swaps (`music.js`)
 
-Tapping "Play our song" adds a visible 200x200 YouTube iframe (video id `VIDEO`, `start=40`,
+Tapping "Click for a surprise" adds a visible 200x200 YouTube iframe (video id `VIDEO`, `start=40`,
 looped) inside `.music`. While that iframe exists, `music.js` intercepts clicks on same-origin
 links whose path ends in `.html` or `/`. It ignores modifier keys, `target=`, and `#anchors` on
 the current page. For each intercepted click it:

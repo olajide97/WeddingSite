@@ -75,8 +75,9 @@ Details, Travel, FAQs, RSVP (and the hidden Our Story) share one layout (`<body 
 
 ## Background music
 
-Every page has a "Play our song" button in the bottom-right corner. It opens a small YouTube
-player (YouTube requires it to stay visible and at least 200x200). While the song plays,
+Every page has a "Click for a surprise" button in the bottom-right corner. It opens a small YouTube
+player (YouTube requires it to stay visible and at least 200x200). On phones, guests tap the
+player's own play button too: phones only start YouTube sound from a tap on the player itself. While the song plays,
 links to the site's own pages swap the page in place instead of loading a new one, so the
 music keeps going. "Stop music" closes the player, and links then load pages normally.
 
